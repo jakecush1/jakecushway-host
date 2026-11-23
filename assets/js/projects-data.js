@@ -99,6 +99,74 @@ window.PROJECTS = [
   },
 
   {
+    slug: 'dancing-thunes',
+    title: 'Dancing Thunes',
+    kicker: 'A 3D dance party in the browser for the band The Thunes: put up to eight dancers on a stage, pick a song and a setting, and share the scene as a link.',
+    category: 'Experiments',
+    year: '2026',
+    featured: false,
+    heroPill: true,
+    role: 'Design, 3D, development',
+    tags: ['Three.js', 'Animation', 'Audio'],
+    tech: ['Three.js', 'TypeScript', 'Web Audio API', 'Vite', 'Vitest', 'Vercel'],
+    image: 'photos/web/dancing-thunes-1600.webp',
+    imageSmall: 'photos/web/dancing-thunes-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Four cartoon dancers, a robot, a mannequin, a teal bear and a purple alien, dancing on a city street at sunset, with a scene settings panel on the left.',
+    links: { live: 'https://thunes-nine.vercel.app', repo: 'https://github.com/jakecush1/thunes' },
+    gallery: [
+      {
+        image: 'photos/web/dancing-thunes-boat-1600.webp',
+        imageSmall: 'photos/web/dancing-thunes-boat-800.webp',
+        alt: 'The four dancers on the deck of a red sailboat at sea, with The Thunes logo painted on the sail.',
+        caption: 'The ocean setting: the dancers on the deck of a sailboat with the band’s logo on the sail.'
+      },
+      {
+        image: 'photos/web/dancing-thunes-stage-1600.webp',
+        imageSmall: 'photos/web/dancing-thunes-stage-800.webp',
+        alt: 'The four dancers on a dark grid floor, with a row of numbered dancer slots along the bottom of the screen.',
+        caption: 'The default stage, with the dancer dock along the bottom.'
+      }
+    ],
+    body: [
+      'A browser dance stage made for the band The Thunes. Put up to eight dancers on stage, give each one a character and a dance, and they lock to the beat of the song. Settings include a forest, a city street at sunset, a desert and a sailboat, and a share link carries the whole scene in its URL.',
+      'Built with Three.js and TypeScript, with no UI framework. Any dance plays on any character, and you can add your own models, dance animations and music. The built-in characters, dances and songs are placeholders generated in code.'
+    ]
+  },
+
+  {
+    slug: 'parola',
+    title: 'Parola',
+    kicker: 'Free real-time speech-to-text in the browser, with no sign-up and no server: the speech models run on your own computer.',
+    category: 'Tools',
+    year: '2026',
+    featured: false,
+    heroPill: true,
+    role: 'Design and development',
+    tags: ['Speech-to-text', 'WebGPU', 'On-device AI'],
+    tech: ['Vanilla JavaScript', 'WebGPU', 'Transformers.js', 'Whisper', 'Silero VAD', 'AudioWorklet', 'Web Workers', 'Vercel'],
+    image: 'photos/web/parola-1600.webp',
+    imageSmall: 'photos/web/parola-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Parola’s start screen: the headline “Speech to text, as you speak” above a round microphone button, with language and accuracy menus.',
+    links: { live: 'https://maestra-dupe.vercel.app', repo: 'https://github.com/jakecush1/Maestra-dupe' },
+    gallery: [
+      {
+        image: 'photos/web/parola-transcript-1600.webp',
+        imageSmall: 'photos/web/parola-transcript-800.webp',
+        alt: 'Parola showing three short paragraphs of transcribed speech, each with a timestamp.',
+        caption: 'A sample transcript with timestamps switched on.'
+      }
+    ],
+    body: [
+      'Press the microphone and talk, and your words appear as you speak, with punctuation. It works in English, Spanish, French and Italian, and saves to text or SRT subtitles. I built it as a free alternative to transcription sites that need a login or limit how much you can use.',
+      'Whisper runs on your own graphics card through Transformers.js and WebGPU, so your audio stays on your computer. A small model shows a live preview while you talk, and a larger one replaces it with more accurate text when you pause. There is no build step: the app is five plain files.'
+    ]
+  },
+
+  {
     slug: 'vantage-saunas',
     title: 'Vantage Saunas',
     kicker: 'A full launch package for a rooftop sauna company: brand site, interactive 3D design plans, pitch deck, business plan and financial model.',

@@ -222,6 +222,11 @@ html.is-loaded .hero__intro { opacity: 1; transform: none; }
 .hero__pill-list li { opacity: 0; transform: translateX(-16px); transition: opacity .6s ease, transform .7s var(--ease); transition-delay: calc(.45s + var(--i, 0) * 40ms); }
 html.is-loaded .hero__pill-list li { opacity: 1; transform: none; }
 .hero__pill-list .pill { font-size: 15px; min-height: 38px; }
+/* On shorter desktop windows the stack tightens so it stays clear of the nav and the floating labels. */
+@media (min-width: 980px) and (max-height: 860px) {
+  .hero__pill-list { gap: 4px; }
+  .hero__pill-list .pill { font-size: 14px; min-height: 32px; }
+}
 
 /* Hover preview card */
 .hero__preview {

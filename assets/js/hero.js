@@ -1,6 +1,6 @@
 /* hero.js — Three.js hero for jakecushway.ca
  * Glossy near-black inflated tubes with indigo reflections, in the spirit of metalab.com.
- * Moving the pointer over it throws off beams of light (see createCursorBeams).
+ * Moving the pointer over it leaves thin lines of light along its path (see createCursorBeams).
  * ES module. Requires an import map that resolves "three" and "three/addons/":
  *   three        -> https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js
  *   three/addons/-> https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/
@@ -32,16 +32,19 @@ function hasWebGL() {
   } catch (_) { return false; }
 }
 
-/* Cursor beams: streaks of light that shoot away from the pointer as it moves, and a small
- * light that follows it so the glossy tubes pick up a moving highlight. A click or tap fires
- * a ring of beams. Each beam is one instance of a ribbon strip, and its whole flight is worked
- * out in the vertex shader from a few spawn values, so the CPU only writes data when a beam
- * is born. `on` is the hero's listener helper, so everything is removed on dispose. */
+/* Cursor beams: thin lines of light that run on along the pointer's path as it moves, with the
+ * odd small spark beside them, and a small light that follows the pointer so the glossy tubes
+ * pick up a moving highlight. A click or tap gives off a few short sparks. Each beam is one
+ * instance of a ribbon strip, and its whole flight is worked out in the vertex shader from a
+ * few spawn values, so the CPU only writes data when a beam is born. `on` is the hero's
+ * listener helper, so everything is removed on dispose. */
 function createCursorBeams(THREE, { scene, camera, canvas, on, max = 260, segments = 10 }) {
   const FRONT = 0.12;        // strip length ahead of the head, used for the round flare
   const PLANE_Z = 4;         // the pointer sits on this plane, just in front of the tubes
-  const SPACING = 0.15;      // world units of pointer travel per beam
-  const MAX_PER_FRAME = 8;
+  const SPACING = 0.34;      // world units of pointer travel per beam
+  const MAX_PER_FRAME = 3;
+  const SPREAD = 0.2;        // radians a line may stray from the pointer's direction of travel
+  const SPARK_CHANCE = 0.22; // share of beams that are small sparks; these stray further
 
   // Base strip. x: -FRONT ahead of the head, 0 at the head, 1 at the tail. y: side (-1 / +1).
   const us = [-FRONT];
@@ -156,7 +159,7 @@ function createCursorBeams(THREE, { scene, camera, canvas, on, max = 260, segmen
   const rand = (a, b) => a + Math.random() * (b - a);
   const vD = new THREE.Vector3(), vN = new THREE.Vector3(), vAxis = new THREE.Vector3();
   let next = 0, dirty = false;
-  function spawn(origin, dir, birth, energy) {
+  function spawn(origin, dir, birth, energy, small) {
     const i = next;
     next = (next + 1) % max;
     vD.copy(dir).normalize();
@@ -167,8 +170,13 @@ function createCursorBeams(THREE, { scene, camera, canvas, on, max = 260, segmen
     aOrigin.setXYZ(i, origin.x, origin.y, origin.z);
     aDir.setXYZ(i, vD.x, vD.y, vD.z);
     aBend.setXYZ(i, vN.x, vN.y, vN.z);
-    aA.setXYZW(i, birth, rand(0.8, 1.45), rand(4.2, 9.5) * energy, rand(0.03, 0.2));
-    aB.setXYZW(i, rand(0.09, 0.17), Math.random(), rand(0.13, 0.24), rand(1.8, 2.6));
+    if (small) {
+      aA.setXYZW(i, birth, rand(0.35, 0.6), rand(1.6, 3.0) * energy, rand(0.02, 0.09));
+      aB.setXYZW(i, rand(0.045, 0.07), Math.random(), rand(0.08, 0.13), rand(2.0, 2.8));
+    } else {
+      aA.setXYZW(i, birth, rand(0.7, 1.1), rand(3.0, 5.5) * energy, rand(0.02, 0.07));
+      aB.setXYZW(i, rand(0.07, 0.12), Math.random(), rand(0.16, 0.26), rand(2.0, 2.8));
+    }
     dirty = true;
   }
 
@@ -188,14 +196,15 @@ function createCursorBeams(THREE, { scene, camera, canvas, on, max = 260, segmen
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -PLANE_Z);
   const ndc = new THREE.Vector2();
   const cur = new THREE.Vector3(), prev = new THREE.Vector3(), origin = new THREE.Vector3(), dir = new THREE.Vector3(), motion = new THREE.Vector3();
-  let hasPrev = false, carry = 0, speed = 0;
+  const flow = new THREE.Vector3(1, 0, 0);   // smoothed direction of travel, so jitter does not fan the lines out
+  let hasPrev = false, carry = 0, speed = 0, freshFlow = true;
 
-  function burst(now, count = 16) {
+  function burst(now, count = 6) {
     const a0 = Math.random() * Math.PI * 2;
     for (let i = 0; i < count; i++) {
-      const a = a0 + ((i + rand(-0.3, 0.3)) / count) * Math.PI * 2;
-      dir.set(Math.cos(a), Math.sin(a), rand(-0.45, 0.2));
-      spawn(cur, dir, now, rand(1.0, 1.5));
+      const a = a0 + ((i + rand(-0.2, 0.2)) / count) * Math.PI * 2;
+      dir.set(Math.cos(a), Math.sin(a), 0);
+      spawn(cur, dir, now, rand(0.8, 1.0), true);
     }
   }
 
@@ -216,27 +225,32 @@ function createCursorBeams(THREE, { scene, camera, canvas, on, max = 260, segmen
 
     speed *= Math.pow(0.03, dt);   // settles to rest within about a second of the pointer stopping
     if (inside && dt > 0) {
-      if (!hasPrev) { prev.copy(cur); hasPrev = true; carry = 0; }
+      let fresh = false;
+      if (!hasPrev) { prev.copy(cur); hasPrev = true; carry = 0; fresh = true; }
       const dist = cur.distanceTo(prev);
-      if (dist > 7) prev.copy(cur);   // the pointer left and came back somewhere else
+      if (dist > 7) { prev.copy(cur); fresh = true; }   // the pointer left and came back somewhere else
       else if (dist > 1e-4) {
         const v = dist / Math.max(dt, 1 / 240);
         speed = Math.max(speed, Math.min(v, 30));
-        const energy = THREE.MathUtils.clamp(v / 12, 0.75, 1.5);   // slow drifts still throw visible beams
+        const energy = THREE.MathUtils.clamp(v / 12, 0.7, 1.15);   // slow drifts still leave visible lines
         motion.subVectors(cur, prev).divideScalar(dist);
+        if (freshFlow) { flow.copy(motion); freshFlow = false; }
+        else flow.lerp(motion, 0.35).normalize();
+        const base = Math.atan2(flow.y, flow.x);
         let d = SPACING - carry, n = 0;
         while (d <= dist && n < MAX_PER_FRAME) {
           const f = d / dist;
           origin.lerpVectors(prev, cur, f);
-          const a = Math.random() * Math.PI * 2;
-          dir.set(Math.cos(a), Math.sin(a), 0).addScaledVector(motion, 0.4);
-          dir.z = rand(-0.5, 0.2);
-          spawn(origin, dir, now - dt * (1 - f), energy * rand(0.75, 1.15));
+          const small = Math.random() < SPARK_CHANCE;
+          const a = base + (small ? rand(-0.8, 0.8) : rand(-SPREAD, SPREAD));
+          dir.set(Math.cos(a), Math.sin(a), rand(-0.12, 0.04));
+          spawn(origin, dir, now - dt * (1 - f), energy * rand(0.8, 1.1), small);
           d += SPACING; n++;
         }
         carry = n === MAX_PER_FRAME ? 0 : dist - (d - SPACING);
         prev.copy(cur);
       }
+      if (fresh) freshFlow = true;
       if (wantBurst) burst(now);
     } else if (!inside) hasPrev = false;
     wantBurst = false;
@@ -246,9 +260,9 @@ function createCursorBeams(THREE, { scene, camera, canvas, on, max = 260, segmen
     const k = dt > 0 ? 1 - Math.pow(0.0004, dt) : 1;
     if (inside) { light.position.lerp(cur, k); glow.position.copy(light.position); }
     const ease = dt > 0 ? 1 - Math.pow(0.02, dt) : 0;
-    light.intensity += ((inside ? 9 + moving * 32 : 0) - light.intensity) * ease;
-    glowMat.opacity += ((inside ? 0.1 + moving * 0.3 : 0) - glowMat.opacity) * ease;
-    glow.scale.setScalar(1.5 + moving * 1.3);
+    light.intensity += ((inside ? 9 + moving * 16 : 0) - light.intensity) * ease;
+    glowMat.opacity += ((inside ? 0.1 + moving * 0.18 : 0) - glowMat.opacity) * ease;
+    glow.scale.setScalar(1.5 + moving * 0.8);
 
     if (dirty) { aOrigin.needsUpdate = aDir.needsUpdate = aBend.needsUpdate = aA.needsUpdate = aB.needsUpdate = true; dirty = false; }
   }
