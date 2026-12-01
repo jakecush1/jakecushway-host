@@ -9,7 +9,7 @@ window.PROJECTS = [
   {
     // Slug kept from when this was called City Square, so old #work/city-square links still open.
     slug: 'city-square',
-    title: 'Medieval Meta',
+    title: 'Medieval Metaverse',
     kicker: 'A medieval meta world we’re building in Three.js: an old-town square where every building is a door into another project.',
     category: 'Experiments',
     year: '2026',
@@ -77,7 +77,7 @@ window.PROJECTS = [
     ],
     body: [
       'A browser dance stage made for the band The Thunes. Put up to eight dancers on stage, give each one a character and a dance, and they lock to the beat of the song. Settings include a forest, a city street at sunset, a desert and a sailboat, and a share link carries the whole scene in its URL.',
-      'Built with Three.js and TypeScript, with no UI framework. The crew is led by Jack and Luc, the music is the band’s own recordings, and any dance plays on any character. It is also the nightclub in Medieval Meta.'
+      'Built with Three.js and TypeScript, with no UI framework. The crew is led by Jack and Luc, the music is the band’s own recordings, and any dance plays on any character. It is also the nightclub in Medieval Metaverse.'
     ]
   },
 
@@ -154,7 +154,7 @@ window.PROJECTS = [
     ],
     body: [
       'A band page for Side Project built as a 3D medieval tavern. Click a glowing object to hear one of the band’s songs, with a small player in the corner for the setlist.',
-      'Built with React Three Fiber, Zustand and Howler.js. The characters are built in code and walk, dance and stagger around the room, and the wood, stone and cloth textures are painted at runtime. It is also the tavern in Medieval Meta.'
+      'Built with React Three Fiber, Zustand and Howler.js. The characters are built in code and walk, dance and stagger around the room, and the wood, stone and cloth textures are painted at runtime. It is also the tavern in Medieval Metaverse.'
     ]
   },
 
