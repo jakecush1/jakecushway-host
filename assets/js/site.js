@@ -219,7 +219,7 @@
   var PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS.slice() : [];
   if (!PROJECTS.length) console.warn('[site] window.PROJECTS is missing or empty.');
   var CATEGORY_ORDER = ['Audio', 'Tools', 'Client work', 'Product', 'Experiments'];
-  var HERO_ORDER = ['reprise', 'city-square', 'bedroom-studio', 'sideproj', 'dancing-thunes', 'parola', 'vantage-saunas', 'ai-photobooth', 'obamafy', 'mathine'];
+  var HERO_ORDER = ['city-square', 'dancing-thunes', 'reprise', 'bedroom-studio', 'sideproj', 'parola', 'vantage-saunas', 'ai-photobooth', 'obamafy', 'mathine'];
   var bySlug = {};
   PROJECTS.forEach(function (p) { bySlug[p.slug] = p; });
 
@@ -302,11 +302,16 @@
   /* Featured grid */
   var featuredGrid = $('#featured-grid');
   if (featuredGrid) {
-    PROJECTS.filter(function (p) { return p.featured; }).forEach(function (p, i) {
+    var featured = PROJECTS.filter(function (p) { return p.featured; });
+    // Rows of three when the count divides by three; otherwise pairs, so four cards sit 2 x 2.
+    var pairs = featured.length % 3 !== 0;
+    featuredGrid.classList.toggle('featured--pairs', pairs);
+    var cardSizes = '(max-width: 640px) calc(100vw - 32px), ' + (pairs ? '50vw' : '(max-width: 1100px) 50vw, 33vw');
+    featured.forEach(function (p, i) {
       var li = document.createElement('li'); li.className = 'reveal'; li.style.setProperty('--i', i);
       li.innerHTML =
         '<button type="button" class="card" data-slug="' + esc(p.slug) + '" data-cursor="view" aria-label="Open case study: ' + esc(p.title) + '">' +
-          '<span class="card__media">' + mediaHTML(p, false, true, '(max-width: 640px) calc(100vw - 32px), (max-width: 1100px) 50vw, 33vw') + '</span>' +
+          '<span class="card__media">' + mediaHTML(p, false, true, cardSizes) + '</span>' +
           '<span class="card__caption"><span class="card__title">' + esc(p.title) + '</span><span class="card__year mono label">' + esc(p.year) + '</span>' +
           '<span class="card__kicker">' + esc(p.kicker) + '</span></span>' +
         '</button>';

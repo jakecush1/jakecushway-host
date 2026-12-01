@@ -1,11 +1,86 @@
 /* projects-data.js — the single source of truth for the Work section.
    Plain script (no module): defines window.PROJECTS.
    Order = display order (list rows, drawer prev/next).
-   featured: true  -> large card in the Selected work grid (keep exactly 3).
+   featured: true  -> large card in the Selected work grid (4 show as a 2 x 2 grid, 3 as one row).
    heroPill: true  -> pill in the hero stack; pill order follows this array.
    Categories used: Audio · Tools · Client work · Product · Experiments
    build: 'hand-built' (optional). image may be null. */
 window.PROJECTS = [
+  {
+    // Slug kept from when this was called City Square, so old #work/city-square links still open.
+    slug: 'city-square',
+    title: 'Medieval Meta',
+    kicker: 'A medieval meta world we’re building in Three.js: an old-town square where every building is a door into another project.',
+    category: 'Experiments',
+    year: '2026',
+    featured: true,
+    heroPill: true,
+    role: 'Design, 3D, development',
+    tags: ['Three.js', 'Procedural', 'Shaders'],
+    tech: ['Three.js', 'Canvas textures', 'glTF', 'Custom post-processing', 'Vite', 'Vercel'],
+    image: 'photos/web/city-square-1600.webp',
+    imageSmall: 'photos/web/city-square-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Two medieval buildings on a rainy night: the timber-framed Made North shop with a woodcarver sitting outside, and a stone tower with stained-glass windows and a neon Dancing Thunes sign.',
+    links: { live: 'https://city-square.vercel.app/', repo: 'https://github.com/jakecush1/city-square' },
+    gallery: [
+      {
+        image: 'photos/web/city-square-night-1600.webp',
+        imageSmall: 'photos/web/city-square-night-800.webp',
+        alt: 'The whole square at night in the rain: The Garrison Tavern, Made North, the Dancing Thunes club and a neon-signed apartment block, with a card for each door along the bottom.',
+        caption: 'The whole square: four buildings, four doors.'
+      },
+      {
+        image: 'photos/web/city-square-day-1600.webp',
+        imageSmall: 'photos/web/city-square-day-800.webp',
+        alt: 'The same square in daylight, under a blue sky with clouds.',
+        caption: 'The weather switch turns night rain into day sun.'
+      }
+    ],
+    body: [
+      'We’re building a medieval meta world in Three.js. It starts in an old-town square where every building is a door: the tavern opens Interactive Tavern, the nightclub opens 3D Dancing Thunes, the apartment opens Bedroom Studio and the makers’ shop opens the Made North store. Each one loads inside the page with a way back to the street.',
+      'A switch turns the square from night rain to day sun. The two old-town buildings are assembled from Quaternius’s free Medieval Village kit and the rest is painted to canvas at startup. A custom post pass inks the edges and adds paper grain for the illustrated look.'
+    ]
+  },
+
+  {
+    slug: 'dancing-thunes',
+    title: '3D Dancing Thunes',
+    kicker: 'A 3D dance party in the browser for the band The Thunes: put up to eight dancers on a stage, pick a song and a setting, and share the scene as a link.',
+    category: 'Experiments',
+    year: '2026',
+    featured: true,
+    heroPill: true,
+    role: 'Design, 3D, development',
+    tags: ['Three.js', 'Animation', 'Audio'],
+    tech: ['Three.js', 'TypeScript', 'Web Audio API', 'Vite', 'Vitest', 'Vercel'],
+    image: 'photos/web/dancing-thunes-1600.webp',
+    imageSmall: 'photos/web/dancing-thunes-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Four dancers, a yellow robot, two men and a purple alien, on a city street at sunset in front of parked cars and traffic lights, with a dock of dancer slots along the bottom.',
+    links: { live: 'https://thunes-nine.vercel.app', repo: 'https://github.com/jakecush1/thunes' },
+    gallery: [
+      {
+        image: 'photos/web/dancing-thunes-boat-1600.webp',
+        imageSmall: 'photos/web/dancing-thunes-boat-800.webp',
+        alt: 'The four dancers on the deck of a red sailboat at sea, with The Thunes logo painted on the sail.',
+        caption: 'The ocean setting: the dancers on the deck of a sailboat with the band’s logo on the sail.'
+      },
+      {
+        image: 'photos/web/dancing-thunes-forest-1600.webp',
+        imageSmall: 'photos/web/dancing-thunes-forest-800.webp',
+        alt: 'The four dancers in a forest clearing, with the scene panel open showing place and sky choices and camera sliders.',
+        caption: 'The forest setting with the scene panel open: four places, four skies and an orbiting camera.'
+      }
+    ],
+    body: [
+      'A browser dance stage made for the band The Thunes. Put up to eight dancers on stage, give each one a character and a dance, and they lock to the beat of the song. Settings include a forest, a city street at sunset, a desert and a sailboat, and a share link carries the whole scene in its URL.',
+      'Built with Three.js and TypeScript, with no UI framework. The crew is led by Jack and Luc, the music is the band’s own recordings, and any dance plays on any character. It is also the nightclub in Medieval Meta.'
+    ]
+  },
+
   {
     slug: 'reprise',
     title: 'RepRise',
@@ -26,29 +101,6 @@ window.PROJECTS = [
     body: [
       'An iPhone workout planner and tracker. Get a plan from a short questionnaire, pick from 13 programmes ranked for your goal and equipment, or build your own from 96 exercises. Logging pre-fills last session’s numbers, runs a rest timer and tracks streaks, PRs and estimated one-rep max.',
       'The AI plan builder can only return validated exercises that match your equipment, with a rule-based fallback when no model is available. Built with Expo and TypeScript on a Node, Express, Prisma and PostgreSQL API. In development and coming soon to the App Store.'
-    ]
-  },
-
-  {
-    slug: 'city-square',
-    title: 'City Square',
-    kicker: 'A rainy-night street in Three.js with two doors: one into the Side Proj tavern, one up to Bedroom Studio.',
-    category: 'Experiments',
-    year: '2026',
-    featured: true,
-    heroPill: true,
-    role: 'Design, 3D, development',
-    tags: ['Three.js', 'Procedural', 'Shaders'],
-    tech: ['Three.js', 'Canvas textures', 'Custom post-processing', 'Vite', 'Vercel'],
-    image: 'photos/web/city-square-1600.webp',
-    imageSmall: 'photos/web/city-square-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'City Square: a rainy cobbled street at night between The Garrison Tavern on the left and a neon-signed apartment block on the right.',
-    links: { live: 'https://city-square.vercel.app/', repo: 'https://github.com/jakecush1/city-square' },
-    body: [
-      'The front door to my 3D work: a rainy street with two doors. The tavern opens Side Proj, the apartment opens Bedroom Studio, and each loads inside the page with a way back.',
-      'Everything is procedural, with textures painted to canvas at startup, so there are no image downloads. A custom post pass inks the edges and adds paper grain for the illustrated look.'
     ]
   },
 
@@ -77,7 +129,7 @@ window.PROJECTS = [
 
   {
     slug: 'sideproj',
-    title: 'Side Proj',
+    title: 'Interactive Tavern',
     kicker: 'A band page for Side Project built as an interactive 3D medieval tavern: click the glowing objects to play their songs.',
     category: 'Experiments',
     year: '2026',
@@ -90,48 +142,19 @@ window.PROJECTS = [
     imageSmall: 'photos/web/sideproj-800.webp',
     imageW: 1600,
     imageH: 1000,
-    imageAlt: 'A 3D medieval tavern with a band seated around a round table, a fireplace, banners and a song list panel in the corner.',
+    imageAlt: 'A 3D medieval tavern: four musicians seated around a round table on a red rug, a barmaid, drinkers at the bar, a fireplace and banners, with a song list panel in the corner.',
     links: { live: 'https://sideproj.ca', repo: 'https://github.com/jakecush1/3js-interactive-tavern' },
-    body: [
-      'A band page for Side Project built as a 3D medieval tavern. Click a glowing object to hear one of the band’s songs, with a small player in the corner for the setlist.',
-      'Built with React Three Fiber, Zustand and Howler.js. Textures are generated at runtime, so the scene downloads no images.'
-    ]
-  },
-
-  {
-    slug: 'dancing-thunes',
-    title: 'Dancing Thunes',
-    kicker: 'A 3D dance party in the browser for the band The Thunes: put up to eight dancers on a stage, pick a song and a setting, and share the scene as a link.',
-    category: 'Experiments',
-    year: '2026',
-    featured: false,
-    heroPill: true,
-    role: 'Design, 3D, development',
-    tags: ['Three.js', 'Animation', 'Audio'],
-    tech: ['Three.js', 'TypeScript', 'Web Audio API', 'Vite', 'Vitest', 'Vercel'],
-    image: 'photos/web/dancing-thunes-1600.webp',
-    imageSmall: 'photos/web/dancing-thunes-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'Four cartoon dancers, a robot, a mannequin, a teal bear and a purple alien, dancing on a city street at sunset, with a scene settings panel on the left.',
-    links: { live: 'https://thunes-nine.vercel.app', repo: 'https://github.com/jakecush1/thunes' },
     gallery: [
       {
-        image: 'photos/web/dancing-thunes-boat-1600.webp',
-        imageSmall: 'photos/web/dancing-thunes-boat-800.webp',
-        alt: 'The four dancers on the deck of a red sailboat at sea, with The Thunes logo painted on the sail.',
-        caption: 'The ocean setting: the dancers on the deck of a sailboat with the band’s logo on the sail.'
-      },
-      {
-        image: 'photos/web/dancing-thunes-stage-1600.webp',
-        imageSmall: 'photos/web/dancing-thunes-stage-800.webp',
-        alt: 'The four dancers on a dark grid floor, with a row of numbered dancer slots along the bottom of the screen.',
-        caption: 'The default stage, with the dancer dock along the bottom.'
+        image: 'photos/web/sideproj-band-1600.webp',
+        imageSmall: 'photos/web/sideproj-band-800.webp',
+        alt: 'Close-up of the four band members with their instruments around a candlelit round table.',
+        caption: 'The band at their table: each musician has a band member’s face on a 3D body built in code.'
       }
     ],
     body: [
-      'A browser dance stage made for the band The Thunes. Put up to eight dancers on stage, give each one a character and a dance, and they lock to the beat of the song. Settings include a forest, a city street at sunset, a desert and a sailboat, and a share link carries the whole scene in its URL.',
-      'Built with Three.js and TypeScript, with no UI framework. Any dance plays on any character, and you can add your own models, dance animations and music. The built-in characters, dances and songs are placeholders generated in code.'
+      'A band page for Side Project built as a 3D medieval tavern. Click a glowing object to hear one of the band’s songs, with a small player in the corner for the setlist.',
+      'Built with React Three Fiber, Zustand and Howler.js. The characters are built in code and walk, dance and stagger around the room, and the wood, stone and cloth textures are painted at runtime. It is also the tavern in Medieval Meta.'
     ]
   },
 
