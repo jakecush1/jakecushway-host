@@ -205,11 +205,11 @@ window.PROJECTS = [
     imageH: 1000,
     imageAlt: 'The Parola Mac app window: a meeting transcript on the left and an AI summary on the right, with an overview and key points written by Llama 3.2 on the Mac.',
     links: {
-      live: 'https://maestra-dupe.vercel.app',
+      live: '/parola/',
       repo: 'https://github.com/jakecush1/parola-mac-app',
       actions: [
         { label: 'Download for Mac', href: 'https://github.com/jakecush1/parola-mac-app#download', primary: true },
-        { label: 'Live web version', href: 'https://maestra-dupe.vercel.app' },
+        { label: 'Live web version', href: '/parola/' },
         { label: 'Source on GitHub', href: 'https://github.com/jakecush1/parola-mac-app' }
       ]
     },
