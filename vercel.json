@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    { "source": "/metaverse", "destination": "https://city-square.vercel.app/" },
+    { "source": "/metaverse/:path*", "destination": "https://city-square.vercel.app/:path*" },
+    { "source": "/dancing-thunes", "destination": "https://thunes-nine.vercel.app/" },
+    { "source": "/dancing-thunes/:path*", "destination": "https://thunes-nine.vercel.app/:path*" },
+    { "source": "/bedroom-studio", "destination": "https://bedroom-studio-three.vercel.app/" },
+    { "source": "/bedroom-studio/:path*", "destination": "https://bedroom-studio-three.vercel.app/:path*" },
+    { "source": "/obamafy", "destination": "https://obamafy.vercel.app/" },
+    { "source": "/obamafy/:path*", "destination": "https://obamafy.vercel.app/:path*" },
+    { "source": "/python-bug-drills", "destination": "https://python-interview-prep-mu.vercel.app/" },
+    { "source": "/python-bug-drills/:path*", "destination": "https://python-interview-prep-mu.vercel.app/:path*" },
+    { "source": "/sudoku", "destination": "/media/other/pages/sudokuJs.html" },
+    { "source": "/qr", "destination": "/media/qr/index.html" },
+    { "source": "/strudel", "destination": "/media/strudel/index.html" }
+  ]
+}

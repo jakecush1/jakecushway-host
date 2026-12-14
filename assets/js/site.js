@@ -219,7 +219,7 @@
   var PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS.slice() : [];
   if (!PROJECTS.length) console.warn('[site] window.PROJECTS is missing or empty.');
   var CATEGORY_ORDER = ['Audio', 'Tools', 'Client work', 'Product', 'Experiments'];
-  var HERO_ORDER = ['city-square', 'dancing-thunes', 'reprise', 'bedroom-studio', 'sideproj', 'parola', 'vantage-saunas', 'ai-photobooth', 'obamafy', 'mathine'];
+  var HERO_ORDER = ['city-square', 'dancing-thunes', 'python-bug-drills', 'reprise', 'bedroom-studio', 'sideproj', 'parola', 'vantage-saunas', 'ai-photobooth', 'obamafy', 'mathine'];
   var bySlug = {};
   PROJECTS.forEach(function (p) { bySlug[p.slug] = p; });
 
@@ -432,6 +432,11 @@
     var prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
     var next = PROJECTS[(idx + 1) % PROJECTS.length];
     var links = p.links || {};
+    // A project can list its own buttons ({ label, href, primary }) in links.actions; otherwise live + repo.
+    var actions = links.actions || [
+      links.live && { label: 'Visit live', href: links.live, primary: true },
+      links.repo && { label: 'Source on GitHub', href: links.repo }
+    ].filter(Boolean);
     drawerCrumb.textContent = 'Work / ' + pad2(idx + 1) + ' — ' + p.title;
     var meta = [
       ['Role', p.role], ['Year', p.year],
@@ -446,10 +451,9 @@
       '<div class="case__body">' + (p.body || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
       galleryHTML(p) +
       ((p.tech || []).length ? '<p class="mono label case__section-label">Built with</p><ul class="case__tech">' + p.tech.map(function (t) { return '<li class="pill">' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      ((links.live || links.repo) ? '<div class="case__actions">' +
-        (links.live ? '<a class="pill pill--primary" href="' + esc(links.live) + '" target="_blank" rel="noopener" data-cursor="open">Visit live <span aria-hidden="true">↗</span></a>' : '') +
-        (links.repo ? '<a class="pill" href="' + esc(links.repo) + '" target="_blank" rel="noopener" data-cursor="open">Source on GitHub <span aria-hidden="true">↗</span></a>' : '') +
-        '</div>' : '') +
+      (actions.length ? '<div class="case__actions">' + actions.map(function (a) {
+        return '<a class="pill' + (a.primary ? ' pill--primary' : '') + '" href="' + esc(a.href) + '" target="_blank" rel="noopener" data-cursor="open">' + esc(a.label) + ' <span aria-hidden="true">↗</span></a>';
+      }).join('') + '</div>' : '') +
       (PROJECTS.length > 1 ? '<nav class="case__nav" aria-label="Other projects">' +
         '<button type="button" class="case__nav-btn" data-go="' + esc(prev.slug) + '" data-cursor="open"><span class="mono label">Previous</span><span>' + esc(prev.title) + '</span></button>' +
         '<button type="button" class="case__nav-btn case__nav-btn--next" data-go="' + esc(next.slug) + '" data-cursor="open"><span class="mono label">Next</span><span>' + esc(next.title) + '</span></button>' +

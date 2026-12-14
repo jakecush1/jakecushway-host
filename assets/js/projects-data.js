@@ -23,7 +23,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'Two medieval buildings on a rainy night: the timber-framed Made North shop with a woodcarver sitting outside, and a stone tower with stained-glass windows and a neon Dancing Thunes sign.',
-    links: { live: 'https://city-square.vercel.app/', repo: 'https://github.com/jakecush1/city-square' },
+    links: { live: '/metaverse/', repo: 'https://github.com/jakecush1/city-square' },
     gallery: [
       {
         image: 'photos/web/city-square-night-1600.webp',
@@ -60,7 +60,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'Four dancers, a yellow robot, two men and a purple alien, on a city street at sunset in front of parked cars and traffic lights, with a dock of dancer slots along the bottom.',
-    links: { live: 'https://thunes-nine.vercel.app', repo: 'https://github.com/jakecush1/thunes' },
+    links: { live: '/dancing-thunes/', repo: 'https://github.com/jakecush1/thunes' },
     gallery: [
       {
         image: 'photos/web/dancing-thunes-boat-1600.webp',
@@ -82,25 +82,55 @@ window.PROJECTS = [
   },
 
   {
+    slug: 'python-bug-drills',
+    title: 'Python Bug Drills',
+    kicker: 'Practice for debugging interviews: 107 Python files with 295 planted bugs. Find the line, say what happens at runtime, then prove your fix against hidden tests, all in the browser.',
+    category: 'Tools',
+    year: '2026',
+    featured: false,
+    heroPill: true,
+    role: 'Design and development',
+    tags: ['Python', 'Pyodide', 'Interview prep'],
+    tech: ['JavaScript', 'Python', 'Pyodide', 'CodeMirror', 'WebAssembly', 'Vercel'],
+    image: 'photos/web/python-bug-drills-1600.webp',
+    imageSmall: 'photos/web/python-bug-drills-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Python bug drills: a 20-line Python function in a code editor on the left with an output and helpers panel below it, and on the right an answer form asking for the line, what happens at runtime and the fix.',
+    links: { live: '/python-bug-drills/', repo: 'https://github.com/jakecush1/python-debugging-practice-app' },
+    body: [
+      'Practice for the debugging round of a Python interview. Each drill is a Python file with planted bugs: you name the line, say what happens when it runs and give the fix, then edit the code and prove it against a hidden test. There are 107 drills and 295 bugs across 16 topics, from pagination and retries to dates and money, in three sizes up to 400-line files with eight bugs, plus mock-interview files that mix bug kinds the way a real round does.',
+      'Python runs in the page through Pyodide, so Run, a console line and the hidden tests all work with no account, no server and no AI. The score bar tracks which kinds of bug you miss most, and the Mixed setting leans towards those. A verify script checks every drill before it ships: the tests must fail on the code as written, pass once every bug is fixed, and catch each bug on its own.'
+    ]
+  },
+
+  {
     slug: 'reprise',
     title: 'RepRise',
-    kicker: 'An iPhone workout app, in development and coming soon to the App Store: build a plan by hand, from a template or with an AI coach, then log every set and keep the streak alive.',
+    kicker: 'A workout app for iPhone that now runs in the browser too: build a plan by hand, from a template or with an AI coach, then log every set and keep the streak alive.',
     category: 'Product',
     year: '2026',
     featured: false,
     heroPill: true,
     role: 'Design, mobile and API development',
     tags: ['React Native', 'Full-stack', 'AI'],
-    tech: ['React Native', 'Expo', 'TypeScript', 'Node.js', 'Express', 'Prisma', 'PostgreSQL', 'LLM APIs'],
+    tech: ['React Native', 'Expo', 'TypeScript', 'Node.js', 'Express', 'Prisma', 'PostgreSQL', 'LLM APIs', 'Render', 'Neon'],
     image: 'photos/web/reprise-1600.webp',
     imageSmall: 'photos/web/reprise-800.webp',
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'Three RepRise phone screens with sample training data: the Today screen with the next workout and weekly ring, a bench press page with a muscle diagram and an estimated one-rep-max chart, and a logged leg day.',
-    links: { repo: 'https://github.com/jakecush1/workout-react-native' },
+    links: {
+      live: 'https://ai-workout-web.onrender.com/',
+      repo: 'https://github.com/jakecush1/workout-react-native',
+      actions: [
+        { label: 'Open the web app', href: 'https://ai-workout-web.onrender.com/', primary: true },
+        { label: 'Source on GitHub', href: 'https://github.com/jakecush1/workout-react-native' }
+      ]
+    },
     body: [
-      'An iPhone workout planner and tracker. Get a plan from a short questionnaire, pick from 13 programmes ranked for your goal and equipment, or build your own from 96 exercises. Logging pre-fills last session’s numbers, runs a rest timer and tracks streaks, PRs and estimated one-rep max.',
-      'The AI plan builder can only return validated exercises that match your equipment, with a rule-based fallback when no model is available. Built with Expo and TypeScript on a Node, Express, Prisma and PostgreSQL API. In development and coming soon to the App Store.'
+      'A workout planner and tracker for iPhone, with the same app live in the browser. Answer a few questions and the AI coach designs a plan, copy one of 14 ready-made plans, or build your own from 101 exercises. Logging takes weight and reps, timed holds or cardio time and distance, pre-fills last session’s numbers and runs a rest timer. A calendar books workouts on dates and shows which days were done or missed, with charts, personal records and streaks on top.',
+      'The AI coach builds plans and answers training questions in a chat that knows your profile, your plan and your recent workouts. It is free to use: the server tries Claude, Groq, Gemini and OpenRouter in turn, so when one is busy or out of quota the next one answers, and anyone can link their own key instead. Every AI plan is checked against the exercise library, so the coach can’t invent exercises, and a rule-based generator takes over if no model is available. Built with Expo and TypeScript on a Node, Express, Prisma and PostgreSQL API, hosted on Render with a Neon database. The App Store release is still to come.'
     ]
   },
 
@@ -120,7 +150,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'Room 808: a dim 3D bedroom at night with a desk lamp, monitor, drum machine, keyboard and rain outside the window.',
-    links: { live: 'https://bedroom-studio-three.vercel.app/', repo: 'https://github.com/jakecush1/bedroom-studio' },
+    links: { live: '/bedroom-studio/', repo: 'https://github.com/jakecush1/bedroom-studio' },
     body: [
       'A lofi 3D bedroom where every machine on the desk is a working audio tool. Click one and the camera walks up and opens it.',
       'The centrepiece is the JC-808, a drum machine and synth built from scratch on the Web Audio API, with twelve modelled voices, a 16-step sequencer, share links and WAV export. Around it are a tuner, autotune, auto-mastering and chiptune tools, all running in the browser.'
@@ -161,31 +191,46 @@ window.PROJECTS = [
   {
     slug: 'parola',
     title: 'Parola',
-    kicker: 'Free real-time speech-to-text in the browser, with no sign-up and no server: the speech models run on your own computer.',
+    kicker: 'A free Mac app that writes down what you say, or a whole call, as it’s spoken, then summarises it with AI. Everything runs on your own Mac. There’s a web version too.',
     category: 'Tools',
     year: '2026',
     featured: false,
     heroPill: true,
     role: 'Design and development',
-    tags: ['Speech-to-text', 'WebGPU', 'On-device AI'],
-    tech: ['Vanilla JavaScript', 'WebGPU', 'Transformers.js', 'Whisper', 'Silero VAD', 'AudioWorklet', 'Web Workers', 'Vercel'],
-    image: 'photos/web/parola-1600.webp',
-    imageSmall: 'photos/web/parola-800.webp',
+    tags: ['macOS app', 'Speech-to-text', 'On-device AI'],
+    tech: ['Electron', 'Whisper', 'Transformers.js', 'WebGPU', 'Ollama', 'Llama 3.2', 'Core Audio taps', 'Silero VAD', 'AudioWorklet', 'GitHub Actions', 'Vercel'],
+    image: 'photos/web/parola-mac-1600.webp',
+    imageSmall: 'photos/web/parola-mac-800.webp',
     imageW: 1600,
     imageH: 1000,
-    imageAlt: 'Parola’s start screen: the headline “Speech to text, as you speak” above a round microphone button, with language and accuracy menus.',
-    links: { live: 'https://maestra-dupe.vercel.app', repo: 'https://github.com/jakecush1/Maestra-dupe' },
+    imageAlt: 'The Parola Mac app window: a meeting transcript on the left and an AI summary on the right, with an overview and key points written by Llama 3.2 on the Mac.',
+    links: {
+      live: 'https://maestra-dupe.vercel.app',
+      repo: 'https://github.com/jakecush1/parola-mac-app',
+      actions: [
+        { label: 'Download for Mac', href: 'https://github.com/jakecush1/parola-mac-app#download', primary: true },
+        { label: 'Live web version', href: 'https://maestra-dupe.vercel.app' },
+        { label: 'Source on GitHub', href: 'https://github.com/jakecush1/parola-mac-app' }
+      ]
+    },
     gallery: [
       {
-        image: 'photos/web/parola-transcript-1600.webp',
-        imageSmall: 'photos/web/parola-transcript-800.webp',
-        alt: 'Parola showing three short paragraphs of transcribed speech, each with a timestamp.',
-        caption: 'A sample transcript with timestamps switched on.'
+        image: 'photos/web/parola-mac-transcript-1600.webp',
+        imageSmall: 'photos/web/parola-mac-transcript-800.webp',
+        alt: 'The Parola Mac app with two paragraphs of transcribed speech above the microphone button, language and accuracy menus, and Copy, Save and Summary buttons.',
+        caption: 'The Mac app mid-transcript. Whisper Small runs on the Mac’s graphics chip.'
+      },
+      {
+        image: 'photos/web/parola-1600.webp',
+        imageSmall: 'photos/web/parola-800.webp',
+        alt: 'Parola’s web version: the headline “Speech to text, as you speak” above a round microphone button, with language and accuracy menus.',
+        caption: 'The web version, which runs the same speech models in the browser.'
       }
     ],
     body: [
-      'Press the microphone and talk, and your words appear as you speak, with punctuation. It works in English, Spanish, French and Italian, and saves to text or SRT subtitles. I built it as a free alternative to transcription sites that need a login or limit how much you can use.',
-      'Whisper runs on your own graphics card through Transformers.js and WebGPU, so your audio stays on your computer. A small model shows a live preview while you talk, and a larger one replaces it with more accurate text when you pause. There is no build step: the app is five plain files.'
+      'Parola is a Mac app that turns speech into text as you talk, with punctuation and paragraphs, in English, Spanish, French and Italian. It can listen to your microphone, to the sound your Mac is playing, or to both at once for a call, so what you say and what the others say in Zoom, Teams or Meet both land in one transcript, without anything joining the call. Press Summary and a language model writes an overview, key points and action items beside it.',
+      'None of it leaves the Mac. Whisper runs on the graphics chip through Transformers.js, and the summary comes from Ollama, which ships inside the app, so once the models have downloaded it all works offline. Call audio comes from a macOS Core Audio tap, so there is no virtual sound device or helper to install. It is free and open source: install it with one Terminal line or a disk image for Apple Silicon or Intel, and GitHub Actions builds and publishes each new version.',
+      'It started as a web app, which is still live with the same speech recognition in the browser and no sign-up. The Mac app carries that same page and adds what a browser can’t do: transcribing calls, AI summaries and working offline.'
     ]
   },
 
@@ -265,7 +310,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'Poster maker interface with ink controls on the left and a four-colour Hope-style poster of a cat on the right.',
-    links: { live: 'https://obamafy.vercel.app', repo: 'https://github.com/jakecush1/obamafy' },
+    links: { live: '/obamafy/', repo: 'https://github.com/jakecush1/obamafy' },
     body: [
       'Turns a photo into a two-to-four-ink screenprint poster in the style of the 2008 Hope poster, with adjustable tone splits, palettes and hatched edges.',
       'A laser mode turns the same image into an engraving and exports a PNG plus a ready-to-run LightBurn file. Everything runs in the browser.'
@@ -453,7 +498,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'Strudel Live Studio icon: a purple rounded square with concentric rings and neon shapes, on a near-black background.',
-    links: { live: 'media/strudel/' },
+    links: { live: '/strudel' },
     body: [
       'A clean full-screen shell around Strudel, the browser language for live-coding music. Open the tab and start making sound.'
     ]
@@ -475,7 +520,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'A nine-by-nine Sudoku board with a partially filled puzzle on a light background.',
-    links: { live: 'media/other/pages/sudokuJs.html' },
+    links: { live: '/sudoku' },
     body: [
       'A Sudoku game with a generator and solver written from scratch. Clues are removed one at a time and the board is re-solved after each, so every puzzle has exactly one solution. One HTML file, no dependencies.'
     ]
@@ -497,7 +542,7 @@ window.PROJECTS = [
     imageW: 1600,
     imageH: 1000,
     imageAlt: 'A black QR code above the words QR Code Generator on a white background.',
-    links: { live: 'media/qr/' },
+    links: { live: '/qr' },
     body: [
       'Paste a URL or text and download a QR code as a PNG. It uses the highest error correction, so codes scan even when printed small, and nothing leaves the page.'
     ]
