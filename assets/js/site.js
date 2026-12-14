@@ -564,16 +564,11 @@
   var cursorLabel = $('#cursor-label');
   if (cursor && finePointer && !reduced && !window.matchMedia('(hover: none)').matches) {
     html.classList.add('has-cursor');
-    var c = { x: -100, y: -100, tx: -100, ty: -100, raf: 0 };
-    var cloop = function () {
-      c.x += (c.tx - c.x) * 0.22; c.y += (c.ty - c.y) * 0.22;
-      cursor.style.transform = 'translate3d(' + (c.x - 5).toFixed(1) + 'px,' + (c.y - 5).toFixed(1) + 'px,0)';
-      if (Math.abs(c.tx - c.x) > 0.2 || Math.abs(c.ty - c.y) > 0.2) c.raf = requestAnimationFrame(cloop); else c.raf = 0;
-    };
+    // The dot replaces the system pointer, so it sits exactly on the pointer with no easing:
+    // any trailing reads as lag.
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
-      c.tx = e.clientX; c.ty = e.clientY;
-      if (!c.raf) c.raf = requestAnimationFrame(cloop);
+      cursor.style.transform = 'translate3d(' + (e.clientX - 5) + 'px,' + (e.clientY - 5) + 'px,0)';
     }, { passive: true });
     document.addEventListener('pointerover', function (e) {
       var t = e.target.closest('[data-cursor]');
