@@ -1,7 +1,8 @@
 /* hero.js — Three.js hero for jakecushway.ca
  * Glossy near-black inflated tubes with indigo reflections, in the spirit of metalab.com.
  * A soft glow follows the pointer (see createCursorGlow), and the forms can be grabbed with the
- * mouse and pulled out of shape; they spring back when let go.
+ * mouse and pulled out of shape; they spring back when let go. controller.setWeather() relights the
+ * scene and adds rain, snow, stars or a sun to match real conditions (see createWeather).
  * ES module. Requires an import map that resolves "three" and "three/addons/":
  *   three        -> https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js
  *   three/addons/-> https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/
@@ -103,6 +104,159 @@ function createCursorGlow(THREE, { scene, camera, canvas, on }) {
   };
 }
 
+/* Weather: relights the scene and layers rain, snow, stars, a sun or lightning over it.
+ * set({ kind, isDay, wind }) with kind one of clear | cloudy | fog | rain | snow | storm; set(null)
+ * returns to the default look. Everything eases between looks. */
+function createWeather(THREE, { scene, renderer, lights, phone, fog, exposure }) {
+  const BASE = { fog, fogColor: 0x000000, keyColor: 0xffffff, key: 2.2, violet: 42, lilacColor: 0x9f8bff, lilac: 32, rim: 18, ambColor: 0x1a1030, amb: 0.6, exposure, rain: 0, snow: 0, stars: 0, sun: 0, storm: 0 };
+  const LOOKS = {
+    day:    { fog: 0.03, fogColor: 0x0b0603, keyColor: 0xffe0ae, key: 3.4, violet: 24, lilacColor: 0xffa648, lilac: 52, rim: 12, ambColor: 0x33210f, amb: 0.9, exposure: exposure * 1.1, sun: 1 },
+    night:  { keyColor: 0xcdd8ff, key: 1.7, stars: 1 },
+    cloudy: { fog: 0.05, fogColor: 0x08080b, keyColor: 0xc8ccd8, key: 1.6, violet: 20, lilacColor: 0xaab0c8, lilac: 18, rim: 10, ambColor: 0x20222c, amb: 0.9, exposure: exposure * 0.94 },
+    fog:    { fog: 0.1, fogColor: 0x17181e, keyColor: 0xd4d8e2, key: 1.4, violet: 14, lilacColor: 0xb4b8cc, lilac: 14, rim: 8, ambColor: 0x33353f, amb: 1.1 },
+    rain:   { fog: 0.055, fogColor: 0x06070b, keyColor: 0xbcc6dc, key: 1.5, violet: 26, lilacColor: 0x8fa2d8, lilac: 20, rim: 12, ambColor: 0x1a2030, amb: 0.8, exposure: exposure * 0.94, rain: 0.55 },
+    snow:   { fog: 0.05, fogColor: 0x0c0e14, keyColor: 0xe8f0ff, key: 2.4, violet: 18, lilacColor: 0xcfe0ff, lilac: 26, rim: 12, ambColor: 0x2a3040, amb: 1.0, snow: 1 },
+    storm:  { fog: 0.06, fogColor: 0x040509, keyColor: 0xaab4d0, key: 1.1, violet: 22, lilacColor: 0x7f8fd0, lilac: 14, rim: 10, ambColor: 0x141826, amb: 0.7, exposure: exposure * 0.9, rain: 0.8, storm: 1 }
+  };
+  const COLORS = ['fogColor', 'keyColor', 'lilacColor', 'ambColor'];
+  const cur = {}, tgt = {};
+  for (const k in BASE) {
+    const isC = COLORS.includes(k);
+    cur[k] = isC ? new THREE.Color(BASE[k]) : BASE[k];
+    tgt[k] = isC ? new THREE.Color(BASE[k]) : BASE[k];
+  }
+  let slant = 0, snap = false, flash = 0, nextFlash = 2, time = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const BOX = { x: 17, y: 10, z0: -6, z1: 9 };   // particles live in a box around the forms
+
+  // rain: short streaks
+  const RAIN = phone ? 320 : 760, STREAK = 0.6;
+  const drops = new Float32Array(RAIN * 4);      // x, y, z, speed
+  for (let i = 0; i < RAIN; i++) drops.set([rnd(-BOX.x, BOX.x), rnd(-BOX.y, BOX.y), rnd(BOX.z0, BOX.z1), rnd(20, 30)], i * 4);
+  const rainGeo = new THREE.BufferGeometry();
+  const rainPos = new Float32Array(RAIN * 6);
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3).setUsage(THREE.DynamicDrawUsage));
+  const rainMat = new THREE.LineBasicMaterial({ color: 0xa9baff, transparent: true, opacity: 0, depthWrite: false });
+  const rain = new THREE.LineSegments(rainGeo, rainMat);
+  rain.frustumCulled = false; rain.visible = false;
+
+  // soft dot used by the snow, the stars and the sun
+  const dc = document.createElement('canvas'); dc.width = dc.height = 64;
+  const d2 = dc.getContext('2d');
+  const dg = d2.createRadialGradient(32, 32, 0, 32, 32, 32);
+  dg.addColorStop(0, 'rgba(255,255,255,1)'); dg.addColorStop(0.35, 'rgba(255,255,255,.5)'); dg.addColorStop(1, 'rgba(255,255,255,0)');
+  d2.fillStyle = dg; d2.fillRect(0, 0, 64, 64);
+  const dot = new THREE.CanvasTexture(dc);
+
+  // snow
+  const SNOW = phone ? 260 : 620;
+  const flakes = new Float32Array(SNOW * 2);     // speed, phase
+  const snowPos = new Float32Array(SNOW * 3);
+  for (let i = 0; i < SNOW; i++) { snowPos.set([rnd(-BOX.x, BOX.x), rnd(-BOX.y, BOX.y), rnd(BOX.z0, BOX.z1)], i * 3); flakes.set([rnd(0.7, 1.9), rnd(0, 6.28)], i * 2); }
+  const snowGeo = new THREE.BufferGeometry();
+  snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3).setUsage(THREE.DynamicDrawUsage));
+  const snowMat = new THREE.PointsMaterial({ map: dot, color: 0xffffff, size: 0.2, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false });
+  const snow = new THREE.Points(snowGeo, snowMat);
+  snow.frustumCulled = false; snow.visible = false;
+
+  // stars, far behind the forms
+  const STARS = 240;
+  const starPos = new Float32Array(STARS * 3);
+  for (let i = 0; i < STARS; i++) starPos.set([rnd(-30, 30), rnd(-17, 17), rnd(-16, -9)], i * 3);
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ map: dot, color: 0xdfe6ff, size: 0.3, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const stars = new THREE.Points(starGeo, starMat);
+  stars.visible = false;
+
+  // sun, low behind the top-right forms
+  const sunMat = new THREE.SpriteMaterial({ map: dot, color: 0xffb055, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+  const sun = new THREE.Sprite(sunMat);
+  sun.position.set(8.5, 5.6, -6); sun.scale.setScalar(17); sun.visible = false;
+
+  scene.add(rain, snow, stars, sun);
+
+  function set(w) {
+    const look = !w ? {} : (w.kind === 'clear' ? (w.isDay === false ? LOOKS.night : LOOKS.day) : (LOOKS[w.kind] || {}));
+    for (const k in BASE) {
+      const v = k in look ? look[k] : BASE[k];
+      if (COLORS.includes(k)) tgt[k].set(v); else tgt[k] = v;
+    }
+    slant = w ? Math.max(0, Math.min(1, (+w.wind || 0) / 45)) * 0.55 + 0.06 : 0;
+  }
+
+  function apply() {
+    scene.fog.density = cur.fog;
+    scene.fog.color.copy(cur.fogColor);
+    scene.background.copy(cur.fogColor);
+    lights.key.color.copy(cur.keyColor);
+    lights.key.intensity = cur.key + flash * 16;
+    lights.violet.intensity = cur.violet;
+    lights.lilac.color.copy(cur.lilacColor);
+    lights.lilac.intensity = cur.lilac;
+    lights.rim.intensity = cur.rim;
+    lights.ambient.color.copy(cur.ambColor);
+    lights.ambient.intensity = cur.amb + flash * 5;
+    renderer.toneMappingExposure = cur.exposure;
+    rainMat.opacity = cur.rain; rain.visible = cur.rain > 0.004;
+    snowMat.opacity = cur.snow * 0.9; snow.visible = cur.snow > 0.004;
+    starMat.opacity = cur.stars * (0.78 + Math.sin(time * 1.7) * 0.1); stars.visible = cur.stars > 0.004;
+    sunMat.opacity = cur.sun * 0.6; sun.visible = cur.sun > 0.004;
+  }
+
+  function update(dt) {
+    time += dt;
+    const k = snap || dt <= 0 ? (snap ? 1 : 0) : 1 - Math.exp(-1.6 * dt);
+    snap = false;
+    if (k > 0) for (const key in cur) {
+      if (COLORS.includes(key)) cur[key].lerp(tgt[key], k); else cur[key] += (tgt[key] - cur[key]) * k;
+    }
+    // lightning
+    if (cur.storm > 0.5 && dt > 0) {
+      nextFlash -= dt;
+      if (nextFlash <= 0) { flash = 1; nextFlash = rnd(2.5, 8); }
+    }
+    flash = dt > 0 ? flash * Math.exp(-7 * dt) * (flash > 0.25 && Math.random() < 0.12 ? 1.6 : 1) : flash;
+    if (flash < 0.002 || cur.storm < 0.05) flash = 0;
+    apply();
+
+    if (dt <= 0) return;
+    if (rain.visible) {
+      for (let i = 0; i < RAIN; i++) {
+        const o4 = i * 4, o6 = i * 6, sp = drops[o4 + 3];
+        let x = drops[o4] + slant * sp * dt, y = drops[o4 + 1] - sp * dt;
+        if (y < -BOX.y) { y = BOX.y + Math.random() * 2; x = rnd(-BOX.x, BOX.x); }
+        if (x > BOX.x) x -= BOX.x * 2;
+        drops[o4] = x; drops[o4 + 1] = y;
+        const z = drops[o4 + 2];
+        rainPos[o6] = x; rainPos[o6 + 1] = y; rainPos[o6 + 2] = z;
+        rainPos[o6 + 3] = x - slant * STREAK; rainPos[o6 + 4] = y + STREAK; rainPos[o6 + 5] = z;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
+    if (snow.visible) {
+      for (let i = 0; i < SNOW; i++) {
+        const o3 = i * 3, sp = flakes[i * 2], ph = flakes[i * 2 + 1];
+        let x = snowPos[o3] + (Math.sin(time * 0.7 + ph) * 0.45 + slant * 2.2) * dt, y = snowPos[o3 + 1] - sp * dt;
+        if (y < -BOX.y) { y = BOX.y; x = rnd(-BOX.x, BOX.x); }
+        if (x > BOX.x) x -= BOX.x * 2;
+        snowPos[o3] = x; snowPos[o3 + 1] = y;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+    }
+  }
+
+  return {
+    set, update,
+    snap() { snap = true; },
+    get state() { return { ...cur, flash }; },
+    dispose() {
+      scene.remove(rain, snow, stars, sun);
+      [rainGeo, rainMat, snowGeo, snowMat, starGeo, starMat, sunMat, dot].forEach((d) => d.dispose());
+    }
+  };
+}
+
 export default async function initHero(canvas, opts = {}) {
   if (!canvas) return null;
   const o = { ...DEFAULTS, ...opts };
@@ -175,6 +329,7 @@ export default async function initHero(canvas, opts = {}) {
   rim.position.set(-9, -4, 2);
   const ambient = new THREE.AmbientLight(0x1a1030, 0.6);
   scene.add(key, violet, lilac, rim, ambient);
+  const weather = createWeather(THREE, { scene, renderer, lights: { key, violet, lilac, rim, ambient }, phone: isPhone(), fog: o.fog, exposure: o.exposure });
 
   // ---------- material ----------
   const makeMat = (tint = 0x07040f) => new THREE.MeshPhysicalMaterial({
@@ -313,6 +468,7 @@ export default async function initHero(canvas, opts = {}) {
     rig.position.y = -s * 2.2;
     camera.position.z = 16 + s * 1.5;
     if (glowFx) glowFx.update(dt);
+    weather.update(dt);
     if (dt > 0) {
       const pull = stretch.uPull.value;
       if (grab.held) pull.lerp(grab.target, 1 - Math.pow(0.00001, dt));
@@ -370,7 +526,6 @@ export default async function initHero(canvas, opts = {}) {
   // ---------- grab and stretch (mouse and pen; a finger on the hero scrolls the page) ----------
   if (finePointer && !reduced) {
     const heroEl = canvas.closest('.hero') || canvas.parentElement;
-    const cursorEl = document.getElementById('cursor'), cursorText = document.getElementById('cursor-label');
     const gRay = new THREE.Raycaster(), gNdc = new THREE.Vector2(), gHit = new THREE.Vector3(), gDir = new THREE.Vector3();
     const meshes = forms.map((f) => f.mesh);
     // Only the bare hero counts: links, buttons and the nav keep their own behaviour.
@@ -383,12 +538,7 @@ export default async function initHero(canvas, opts = {}) {
       gRay.setFromCamera(gNdc, camera);
       return true;
     };
-    const showHint = (mode) => {   // '' | 'Grab' | 'Pull', shown on the site's custom cursor when there is one
-      document.documentElement.classList.toggle('is-grabbing', mode === 'Pull');
-      if (!cursorEl || !cursorText) return;
-      cursorEl.classList.toggle('is-big', !!mode);
-      cursorText.textContent = mode;
-    };
+    const showHint = (mode) => { document.documentElement.classList.toggle('is-grabbing', mode === 'Pull'); };
     let lastHover = 0;
     on(window, 'pointerdown', (e) => {
       if (grab.held || e.button !== 0 || !free(e) || !aim(e)) return;
@@ -415,7 +565,7 @@ export default async function initHero(canvas, opts = {}) {
       if (now - lastHover < 90) return;
       lastHover = now;
       const over = free(e) && aim(e) && gRay.intersectObjects(meshes, true).length > 0;
-      if (over !== grab.hover) { grab.hover = over; showHint(over ? 'Grab' : ''); }
+      grab.hover = over;
     }, { passive: true });
     const letGo = (e) => {
       if (!grab.held || (e && e.pointerId !== undefined && e.pointerId !== grab.id)) return;
@@ -457,6 +607,7 @@ export default async function initHero(canvas, opts = {}) {
     listeners.forEach(([tg, ty, fn, op]) => tg.removeEventListener(ty, fn, op));
     if (io) io.disconnect();
     if (glowFx) glowFx.dispose();
+    weather.dispose();
     disposables.forEach((d) => d.dispose && d.dispose());
     envRT.dispose();
     renderer.dispose();
@@ -478,6 +629,9 @@ export default async function initHero(canvas, opts = {}) {
     pause() { inView = false; evaluate(); },
     resume() { inView = true; evaluate(); },
     renderOnce() { update(0); render(); },
+    // { kind, isDay, wind } or null. Under reduced motion the new look is applied at once, with no movement.
+    setWeather(w) { weather.set(w); if (!running) { weather.snap(); update(0); render(); } },
+    get weather() { return weather.state; },
     dispose,
     get running() { return running; },
     three: { renderer, scene, camera, group, glow: glowFx, stretch }

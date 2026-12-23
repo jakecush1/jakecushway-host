@@ -2,7 +2,8 @@
    Plain script (no module): defines window.PROJECTS.
    Order = default display order (list rows, drawer prev/next). Visitors can drag cards and rows
    into their own order, which is kept in their browser; this file is what everyone starts with.
-   featured: true  -> large card in the Selected work grid (4 show as a 2 x 2 grid, 3 as one row).
+   The large cards under Selected work come from window.FEATURE_SECTIONS at the bottom of this file:
+   one titled group per entry (4 cards sit 2 x 2, 3 sit in one row).
    heroPill: true  -> pill in the hero stack; pill order follows this array.
    Categories used: Audio · Tools · Client work · Product · Experiments
    build: 'hand-built' (optional). image may be null. */
@@ -14,7 +15,6 @@ window.PROJECTS = [
     kicker: 'A medieval meta world we’re building in Three.js: an old-town square where every building is a door into another project.',
     category: 'Experiments',
     year: '2026',
-    featured: true,
     heroPill: true,
     role: 'Design, 3D, development',
     tags: ['Three.js', 'Procedural', 'Shaders'],
@@ -51,7 +51,6 @@ window.PROJECTS = [
     kicker: 'A workout app for iPhone that now runs in the browser too: build a plan by hand, from a template or with an AI coach, then log every set and keep the streak alive.',
     category: 'Product',
     year: '2026',
-    featured: true,
     heroPill: true,
     role: 'Design, mobile and API development',
     tags: ['React Native', 'Full-stack', 'AI'],
@@ -81,7 +80,6 @@ window.PROJECTS = [
     kicker: 'Practice for debugging interviews: 107 Python files with 295 planted bugs. Find the line, say what happens at runtime, then prove your fix against hidden tests, all in the browser.',
     category: 'Tools',
     year: '2026',
-    featured: true,
     heroPill: true,
     role: 'Design and development',
     tags: ['Python', 'Pyodide', 'Interview prep'],
@@ -104,7 +102,6 @@ window.PROJECTS = [
     kicker: 'A free Mac app that writes down what you say, or a whole call, as it’s spoken, then summarises it with AI. Everything runs on your own Mac. There’s a web version too.',
     category: 'Tools',
     year: '2026',
-    featured: true,
     heroPill: true,
     role: 'Design and development',
     tags: ['macOS app', 'Speech-to-text', 'On-device AI'],
@@ -150,7 +147,6 @@ window.PROJECTS = [
     kicker: 'A full launch package for a rooftop sauna company: brand site, interactive 3D design plans, pitch deck, business plan and financial model.',
     category: 'Product',
     year: '2026',
-    featured: false,
     heroPill: true,
     role: 'Brand, web, 3D and business planning',
     tags: ['Startup', 'Three.js', 'Web'],
@@ -173,7 +169,6 @@ window.PROJECTS = [
     kicker: 'A UVic student workspace that pulls Brightspace deadlines into one dashboard, to-do list and calendar.',
     category: 'Product',
     year: '2025',
-    featured: false,
     heroPill: true,
     role: 'Full-stack development',
     tags: ['Vue.js', 'Nginx', 'Product'],
@@ -197,7 +192,6 @@ window.PROJECTS = [
     kicker: 'A 3D dance party in the browser for the band The Thunes: put up to eight dancers on a stage, pick a song and a setting, and share the scene as a link.',
     category: 'Experiments',
     year: '2026',
-    featured: false,
     heroPill: true,
     role: 'Design, 3D, development',
     tags: ['Three.js', 'Animation', 'Audio'],
@@ -234,7 +228,6 @@ window.PROJECTS = [
     kicker: 'A rainy-night 3D bedroom studio where every machine on the desk is a working instrument, including the JC-808.',
     category: 'Audio',
     year: '2026',
-    featured: false,
     heroPill: true,
     role: 'Design, 3D, audio engineering',
     tags: ['Three.js', 'Web Audio', 'DSP'],
@@ -257,7 +250,6 @@ window.PROJECTS = [
     kicker: 'A band page for Side Project built as an interactive 3D medieval tavern: click the glowing objects to play their songs.',
     category: 'Experiments',
     year: '2026',
-    featured: false,
     heroPill: true,
     role: 'Design, 3D, development',
     tags: ['React Three Fiber', '3D', 'Audio'],
@@ -288,7 +280,6 @@ window.PROJECTS = [
     kicker: 'A Raspberry Pi photobooth with an iPad kiosk, card payments, on-the-spot prints and AI restyles delivered to your phone.',
     category: 'Product',
     year: '2026',
-    featured: false,
     heroPill: true,
     role: 'Co-creator with Isaak: Pi printing, deployment, enclosure',
     tags: ['Raspberry Pi', 'Next.js', 'Convex', 'Python'],
@@ -325,8 +316,7 @@ window.PROJECTS = [
     kicker: 'Turn a photo into a flat-ink screenprint poster or a laser-ready engraving, entirely in the browser.',
     category: 'Tools',
     year: '2026',
-    featured: false,
-    heroPill: true,
+    heroPill: false,
     role: 'Design, image processing',
     tags: ['Canvas', 'Image processing', 'Fabrication'],
     tech: ['Vanilla JavaScript', 'Canvas', 'LightBurn export', 'Vercel'],
@@ -348,7 +338,6 @@ window.PROJECTS = [
     kicker: 'Predicting from live telemetry when a remote pilot needs to step in on a station-keeping uncrewed boat, so a 24/7 watch can become an on-call alert.',
     category: 'Experiments',
     year: '2026',
-    featured: false,
     heroPill: false,
     role: 'Data analysis and modelling, with Rowan Hall (SENG 474)',
     tags: ['Machine learning', 'Python', 'Marine robotics'],
@@ -371,7 +360,6 @@ window.PROJECTS = [
     kicker: 'A clean, fast site for a two-person team of ISA Certified Arborists working in Saskatchewan and BC.',
     category: 'Client work',
     year: '2026',
-    featured: false,
     heroPill: false,
     role: 'Design and development',
     tags: ['Small business', 'Static site'],
@@ -394,7 +382,6 @@ window.PROJECTS = [
     kicker: 'Climate projections for the Columbia Basin-Boundary region: 40 indicators, three scenarios, mapped to the 2080s.',
     category: 'Client work',
     year: '2023–24',
-    featured: false,
     heroPill: false,
     role: 'Full-stack developer intern',
     tags: ['Data platform', 'Maps', 'Full-stack'],
@@ -418,7 +405,6 @@ window.PROJECTS = [
     kicker: 'The Autonomous Sinixt website, hosted and maintained on my own Linux server.',
     category: 'Client work',
     year: '2023–25',
-    featured: false,
     heroPill: false,
     role: 'Web development, hosting, maintenance',
     tags: ['WordPress', 'Self-hosting', 'Maintenance'],
@@ -437,35 +423,11 @@ window.PROJECTS = [
   },
 
   {
-    slug: 'usv-tools',
-    title: 'USV Tools',
-    kicker: 'Three browser tools for uncrewed surface vessels: battery forecasting, trip distance and vessel separation.',
-    category: 'Tools',
-    year: '2026',
-    featured: false,
-    heroPill: false,
-    role: 'Engineering, data analysis',
-    tags: ['Data tools', 'Python', 'Charts'],
-    tech: ['Vanilla JavaScript', 'Chart.js', 'Bootstrap', 'Python', 'pandas', 'NumPy'],
-    image: 'photos/web/usv-tools-1600.webp',
-    imageSmall: 'photos/web/usv-tools-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'USV Tools mark: an illustrated solar-panelled autonomous vessel on a dark navy background.',
-    links: { live: 'usv/' },
-    body: [
-      'Three browser tools from my Open Ocean Robotics internship. Battery Forecast reads a NOAA marine forecast and predicts when a boat should head home, using a model fitted to months of deployment logs. Route Analyzer measures trip distance from GPS and AIS logs, and Distance Between tracks the gap between two vessels during field tests.',
-      'Everything runs in the browser, so operational vessel data never leaves the machine.'
-    ]
-  },
-
-  {
     slug: 'state-of-the-basin',
     title: 'State of the Basin',
     kicker: 'A regional well-being indicators platform for the Columbia Basin, from census data to community profiles.',
     category: 'Client work',
     year: '2023–24',
-    featured: false,
     heroPill: false,
     role: 'Full-stack developer intern',
     tags: ['Data platform', 'Full-stack'],
@@ -481,71 +443,12 @@ window.PROJECTS = [
       'A platform tracking social, economic, environmental and cultural well-being across the Columbia Basin, with dozens of indicators and per-community profiles.',
       'I built features during my Selkirk Innovates internship, mostly making dense data tables readable and consistent across a large number of indicator pages.'
     ]
-  },
-
-  {
-    slug: 'strudel',
-    title: 'Strudel Live Studio',
-    kicker: 'A focused studio shell around Strudel, the browser pattern language for live-coded music.',
-    category: 'Audio',
-    year: '2025',
-    featured: false,
-    heroPill: false,
-    role: 'Engineering',
-    tags: ['Live coding', 'Audio', 'UI'],
-    tech: ['Strudel', 'Tailwind CSS', 'JavaScript'],
-    image: 'photos/web/strudel-1600.webp',
-    imageSmall: 'photos/web/strudel-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'Strudel Live Studio icon: a purple rounded square with concentric rings and neon shapes, on a near-black background.',
-    links: { live: '/strudel' },
-    body: [
-      'A clean full-screen shell around Strudel, the browser language for live-coding music. Open the tab and start making sound.'
-    ]
-  },
-
-  {
-    slug: 'sudoku',
-    title: 'Sudoku',
-    kicker: 'A playable Sudoku with a generator and solver written from scratch; every puzzle has exactly one solution.',
-    category: 'Experiments',
-    year: '2025',
-    featured: false,
-    heroPill: false,
-    role: 'Engineering',
-    tags: ['Algorithms', 'Vanilla JS'],
-    tech: ['Vanilla JavaScript', 'Backtracking', 'Constraint propagation'],
-    image: 'photos/web/sudoku-1600.webp',
-    imageSmall: 'photos/web/sudoku-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'A nine-by-nine Sudoku board with a partially filled puzzle on a light background.',
-    links: { live: '/sudoku' },
-    body: [
-      'A Sudoku game with a generator and solver written from scratch. Clues are removed one at a time and the board is re-solved after each, so every puzzle has exactly one solution. One HTML file, no dependencies.'
-    ]
-  },
-
-  {
-    slug: 'qr',
-    title: 'QR Code Generator',
-    kicker: 'Paste a URL or any text and get a print-ready QR code back instantly, generated entirely in the page.',
-    category: 'Tools',
-    year: '2025',
-    featured: false,
-    heroPill: false,
-    role: 'Engineering',
-    tags: ['Utility', 'Canvas'],
-    tech: ['Vanilla JavaScript', 'qrcode.js', 'Tailwind CSS', 'Canvas'],
-    image: 'photos/web/qr-1600.webp',
-    imageSmall: 'photos/web/qr-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'A black QR code above the words QR Code Generator on a white background.',
-    links: { live: '/qr' },
-    body: [
-      'Paste a URL or text and download a QR code as a PNG. It uses the highest error correction, so codes scan even when printed small, and nothing leaves the page.'
-    ]
   }
+];
+
+/* Feature sections: titled groups of large cards, shown in this order above the full list.
+   slugs must match projects above. Add a section by adding an entry. */
+window.FEATURE_SECTIONS = [
+  { id: 'threejs', title: 'Three.js apps', note: '3D worlds and instruments that run in the browser', slugs: ['city-square', 'dancing-thunes', 'bedroom-studio', 'sideproj'] },
+  { id: 'utility', title: 'Utility apps', note: 'Tools built to be used every day', slugs: ['parola', 'reprise', 'python-bug-drills'] }
 ];

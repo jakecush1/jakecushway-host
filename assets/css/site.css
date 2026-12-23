@@ -188,7 +188,25 @@ html.is-loaded .nav { opacity: 1; }
   transition: background-color .3s var(--ease), color .3s var(--ease);
 }
 .nav__link:hover, .nav__link.is-current { background: var(--pill); color: var(--fg); }
-.nav__pill .icon-btn { margin-left: 4px; }
+/* Weather and day/night sit on their own, top right */
+.nav__tools {
+  pointer-events: auto;
+  position: absolute; top: 0; right: 12px;
+  display: flex; align-items: center; gap: 4px;
+  height: 48px; padding: 0 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(16, 16, 18, .5);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  transition: background-color .4s, border-color .4s;
+}
+.nav.is-scrolled .nav__tools { background: rgba(16, 16, 18, .78); border-color: rgba(255, 255, 255, .16); }
+.weather-toggle__label { font-size: 13px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.weather-toggle__label:not(:empty) { margin-left: 7px; }
+.weather-toggle[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.weather-toggle[aria-busy="true"] .icon { animation: wx-pulse 1s ease-in-out infinite; }
+@keyframes wx-pulse { 50% { opacity: .35; } }
 .theme-toggle__moon { display: none; }
 html[data-theme="day"] .theme-toggle__sun { display: none; }
 html[data-theme="day"] .theme-toggle__moon { display: block; }
@@ -282,7 +300,14 @@ html.is-loaded .hero__scroll { opacity: 1; }
 .section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(56px, 7vw, 112px); }
 .section__head .label { padding-bottom: .6em; }
 
-/* ---------- Featured grid ---------- */
+/* ---------- Feature sections: a titled group of large cards ---------- */
+.featured-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap;
+  padding-top: 20px; margin-bottom: clamp(20px, 2.4vw, 32px);
+}
+.featured-head::before { content: ""; flex-basis: 100%; height: 1px; background: var(--border); margin-top: -20px; margin-bottom: 4px; }
+.featured-head__title { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; letter-spacing: -.015em; color: var(--fg); }
+.featured-head__title .mono { margin-right: .9em; vertical-align: .5em; }
 .featured {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px);
   margin-bottom: clamp(64px, 8vw, 128px);
@@ -382,20 +407,13 @@ html.is-sorting .card:not(:focus-visible) .card__media img { transform: scale(1)
 .row__dates { color: var(--text-subtle); white-space: nowrap; }
 
 /* ---------- About ---------- */
-.about__statement { text-align: center; margin-bottom: clamp(64px, 8vw, 120px); }
-.chip {
-  display: inline-block; vertical-align: -.12em; height: 1.2em; aspect-ratio: 1.6;
-  border-radius: .18em; overflow: hidden; background: var(--bg-subtle);
-  margin-inline: .06em; transform: translateY(-.04em);
-}
-.chip img { width: 100%; height: 100%; object-fit: cover; }
-.about__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin-bottom: clamp(72px, 9vw, 140px); }
+.about__label { margin-bottom: 28px; }
+.about__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
 .about__bio { font-size: 17px; line-height: 1.65; color: var(--text); max-width: 60ch; display: grid; gap: 1.2em; }
 .facts { display: grid; gap: 0; border-top: 1px solid var(--border); }
 .facts__row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
 .facts__row dt { padding-top: 4px; }
 .facts__row dd { color: var(--fg); font-size: 15.5px; line-height: 1.5; }
-.about__exp-head { margin-bottom: 20px; }
 
 /* ---------- Contact ---------- */
 .contact { padding-bottom: clamp(64px, 8vw, 120px); }
@@ -567,8 +585,12 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor labe
   .nav__wm-full { display: none; }
   .nav__wm-short { display: inline; }
   .nav__link { padding: 0 11px; }
+  /* Phones: menu to the left, weather and day/night to the right */
+  .nav { justify-content: flex-start; padding-inline: 8px; }
+  .nav__pill { padding: 0 4px 0 12px; gap: 2px; }
+  .nav__tools { right: 8px; padding: 0 4px; gap: 2px; }
+  .weather-toggle__label { max-width: 0; overflow: hidden; margin: 0 !important; }
   .filters__order { margin-left: 0; flex-basis: 100%; }
-  .chip { height: .9em; }
   .form__grid { grid-template-columns: 1fr; }
   .footer__cols { grid-template-columns: 1fr 1fr; }
   .drawer { place-items: stretch; }

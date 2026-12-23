@@ -154,6 +154,76 @@
     themeToggle.addEventListener('click', function () { setTheme(html.getAttribute('data-theme') !== 'day', true); });
   }
 
+  /* ---------------- Local weather ----------------
+     One click asks the browser where the visitor is, reads the current conditions from Open-Meteo
+     (no key, no account) and hands them to the hero scene. A second click puts the scene back. */
+  var wxBtn = $('#weather-toggle'), wxLabel = $('#weather-label');
+  if (wxBtn) {
+    var WX_FALLBACK = { lat: 48.43, lon: -123.37, name: 'Victoria' };   // used when location is refused or unavailable
+    var wxOn = false, wxBusy = false;
+    var wxKind = function (code) {
+      if (code >= 95) return 'storm';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+      if (code === 45 || code === 48) return 'fog';
+      if (code === 2 || code === 3) return 'cloudy';
+      return 'clear';
+    };
+    var WX_WORDS = { storm: 'Storm', snow: 'Snow', rain: 'Rain', fog: 'Fog', cloudy: 'Cloudy', clear: 'Clear' };
+    var heroCtl = function () { var c = $('#hero-canvas'); return c && c.__hero; };
+    var wxLocate = function () {
+      return new Promise(function (resolve) {
+        if (!navigator.geolocation) return resolve(WX_FALLBACK);
+        navigator.geolocation.getCurrentPosition(
+          // Two decimals (about a kilometre) is plenty for weather.
+          function (pos) { resolve({ lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 }); },
+          function () { resolve(WX_FALLBACK); },
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 30 * 60 * 1000 }
+        );
+      });
+    };
+    var wxSet = function (text, title) {
+      if (wxLabel) wxLabel.textContent = text;
+      wxBtn.setAttribute('aria-pressed', wxOn ? 'true' : 'false');
+      wxBtn.setAttribute('title', title);
+      wxBtn.setAttribute('aria-label', title);
+    };
+    var wxIdleTitle = 'Match the scene to your local weather';
+    wxBtn.addEventListener('click', function () {
+      if (wxBusy) return;
+      if (wxOn) {
+        wxOn = false;
+        var h0 = heroCtl(); if (h0 && h0.setWeather) h0.setWeather(null);
+        wxSet('', wxIdleTitle);
+        return;
+      }
+      wxBusy = true; wxBtn.setAttribute('aria-busy', 'true');
+      var fahrenheit = /^en-US\b/.test(navigator.language || '');
+      var place;
+      wxLocate().then(function (loc) {
+        place = loc;
+        return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
+          '&current=temperature_2m,weather_code,is_day,wind_speed_10m' + (fahrenheit ? '&temperature_unit=fahrenheit' : ''));
+      }).then(function (r) {
+        if (!r.ok) throw new Error('weather ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        var c = d && d.current;
+        if (!c || typeof c.weather_code !== 'number') throw new Error('weather: no data');
+        var kind = wxKind(c.weather_code), day = c.is_day !== 0;
+        var word = kind === 'clear' && !day ? 'Clear night' : WX_WORDS[kind];
+        var temp = Math.round(c.temperature_2m) + '°';
+        wxOn = true;
+        var h = heroCtl(); if (h && h.setWeather) h.setWeather({ kind: kind, isDay: day, wind: +c.wind_speed_10m || 0 });
+        var where = place.name ? 'in ' + place.name : 'where you are';
+        wxSet(temp + ' ' + word, word + ', ' + temp + (fahrenheit ? 'F ' : 'C ') + where + (place.name ? ' (your location was not available)' : '') + '. Click to switch off.');
+      }).catch(function () {
+        wxOn = false;
+        wxSet('', 'Weather is not available right now. Click to try again.');
+      }).then(function () { wxBusy = false; wxBtn.removeAttribute('aria-busy'); });
+    });
+  }
+
   /* ---------------- Contact panel ---------------- */
   var panel = $('#contact-panel');
   var panelBackdrop = $('#panel-backdrop');
@@ -233,14 +303,17 @@
   var PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS.slice() : [];
   if (!PROJECTS.length) console.warn('[site] window.PROJECTS is missing or empty.');
   var CATEGORY_ORDER = ['Audio', 'Tools', 'Client work', 'Product', 'Experiments'];
-  var HERO_ORDER = ['city-square', 'reprise', 'python-bug-drills', 'parola', 'vantage-saunas', 'mathine', 'dancing-thunes', 'bedroom-studio', 'sideproj', 'ai-photobooth', 'obamafy'];
+  var HERO_ORDER = ['city-square', 'reprise', 'python-bug-drills', 'parola', 'vantage-saunas', 'mathine', 'dancing-thunes', 'bedroom-studio', 'sideproj', 'ai-photobooth'];
   var bySlug = {};
   PROJECTS.forEach(function (p) { bySlug[p.slug] = p; });
 
   /* A visitor's own order (set by dragging) lives in their browser. projects-data.js is the default. */
   var ORDER_KEY = 'jc.projectOrder.v1';
   var DEFAULT_PROJECTS = PROJECTS.slice();
-  var DEFAULT_FEATURED = PROJECTS.filter(function (p) { return p.featured; });
+  // Feature sections: [{ id, title, note, projects }]. Unknown slugs are skipped.
+  var FEATURE_SECTIONS = (window.FEATURE_SECTIONS || []).map(function (sec) {
+    return { id: sec.id, title: sec.title, note: sec.note || '', projects: (sec.slugs || []).map(function (sl) { return bySlug[sl]; }).filter(Boolean) };
+  }).filter(function (sec) { return sec.projects.length; });
   function readOrder() {
     try { var o = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
   }
@@ -334,25 +407,36 @@
     heroPillList.appendChild(frag);
   }
 
-  /* Featured grid */
-  var featuredGrid = $('#featured-grid');
-  if (featuredGrid) {
-    var featured = withSavedOrder(DEFAULT_FEATURED, savedOrder.featured);
-    // Rows of three when the count divides by three; otherwise pairs, so four cards sit 2 x 2.
-    var pairs = featured.length % 3 !== 0;
-    featuredGrid.classList.toggle('featured--pairs', pairs);
-    var cardSizes = '(max-width: 640px) calc(100vw - 32px), ' + (pairs ? '50vw' : '(max-width: 1100px) 50vw, 33vw');
-    featured.forEach(function (p, i) {
-      var li = document.createElement('li'); li.className = 'reveal'; li.style.setProperty('--i', i);
-      li.innerHTML =
-        '<button type="button" class="card" data-slug="' + esc(p.slug) + '" data-cursor="view" aria-label="Open case study: ' + esc(p.title) + '">' +
-          '<span class="card__media">' + mediaHTML(p, false, true, cardSizes) + '</span>' +
-          '<span class="card__caption"><span class="card__title">' + esc(p.title) + '</span><span class="card__year mono label">' + esc(p.year) + '</span>' +
-          '<span class="card__kicker">' + esc(p.kicker) + '</span></span>' +
-        '</button>';
-      featuredGrid.appendChild(li);
+  /* Feature sections: one titled grid of large cards each */
+  var featuredWrap = $('#featured-sections');
+  var featuredGrids = [];   // [{ id, el, defaults }]
+  if (featuredWrap) {
+    var savedFeatured = savedOrder.featured && !Array.isArray(savedOrder.featured) ? savedOrder.featured : {};
+    FEATURE_SECTIONS.forEach(function (sec, n) {
+      var featured = withSavedOrder(sec.projects, savedFeatured[sec.id]);
+      var headId = 'featured-title-' + sec.id;
+      var head = document.createElement('div'); head.className = 'wrap featured-head reveal';
+      head.innerHTML = '<h3 class="featured-head__title" id="' + esc(headId) + '"><span class="mono label">' + (n < 9 ? '0' : '') + (n + 1) + '</span>' + esc(sec.title) + '</h3>' +
+        (sec.note ? '<p class="mono label">' + esc(sec.note) + '</p>' : '');
+      var grid = document.createElement('ul'); grid.className = 'wrap featured'; grid.setAttribute('aria-labelledby', headId);
+      // Rows of three when the count divides by three; otherwise pairs, so four cards sit 2 x 2.
+      var pairs = featured.length % 3 !== 0;
+      grid.classList.toggle('featured--pairs', pairs);
+      var cardSizes = '(max-width: 640px) calc(100vw - 32px), ' + (pairs ? '50vw' : '(max-width: 1100px) 50vw, 33vw');
+      featured.forEach(function (p, i) {
+        var li = document.createElement('li'); li.className = 'reveal'; li.style.setProperty('--i', i);
+        li.innerHTML =
+          '<button type="button" class="card" data-slug="' + esc(p.slug) + '" data-cursor="view" aria-label="Open case study: ' + esc(p.title) + '">' +
+            '<span class="card__media">' + mediaHTML(p, false, true, cardSizes) + '</span>' +
+            '<span class="card__caption"><span class="card__title">' + esc(p.title) + '</span><span class="card__year mono label">' + esc(p.year) + '</span>' +
+            '<span class="card__kicker">' + esc(p.kicker) + '</span></span>' +
+          '</button>';
+        grid.appendChild(li);
+      });
+      featuredWrap.appendChild(head); featuredWrap.appendChild(grid);
+      featuredGrids.push({ id: sec.id, el: grid, defaults: sec.projects });
     });
-    featuredGrid.addEventListener('click', function (e) {
+    featuredWrap.addEventListener('click', function (e) {
       var b = e.target.closest('.card'); if (b) openCase(b.getAttribute('data-slug'), b);
     });
   }
@@ -597,10 +681,10 @@
   }
 
   var orderReset = $('#order-reset');
+  var slugsIn = function (el) { return Array.prototype.map.call(el.children, slugOf); };
   function isDefaultOrder() {
-    var cur = featuredGrid ? Array.prototype.map.call(featuredGrid.children, slugOf) : [];
     var listNow = PROJECTS.map(function (p) { return p.slug; });
-    return cur.join() === DEFAULT_FEATURED.map(function (p) { return p.slug; }).join() &&
+    return featuredGrids.every(function (g) { return slugsIn(g.el).join() === g.defaults.map(function (p) { return p.slug; }).join(); }) &&
       listNow.join() === DEFAULT_PROJECTS.map(function (p) { return p.slug; }).join();
   }
   function saveOrder() {
@@ -611,13 +695,12 @@
       PROJECTS.sort(function (a, b) { return rank[a.slug] - rank[b.slug]; });
     }
     var isDefault = isDefaultOrder();
-    writeOrder(isDefault ? {} : {
-      list: PROJECTS.map(function (p) { return p.slug; }),
-      featured: featuredGrid ? Array.prototype.map.call(featuredGrid.children, slugOf) : undefined
-    });
+    var featuredNow = {};
+    featuredGrids.forEach(function (g) { featuredNow[g.id] = slugsIn(g.el); });
+    writeOrder(isDefault ? {} : { list: PROJECTS.map(function (p) { return p.slug; }), featured: featuredNow });
     if (orderReset) orderReset.hidden = isDefault;
   }
-  if (featuredGrid) makeSortable(featuredGrid, { onChange: saveOrder });
+  featuredGrids.forEach(function (g) { makeSortable(g.el, { onChange: saveOrder }); });
   if (workList) makeSortable(workList, { axis: 'y', onChange: saveOrder });
   if (orderReset) {
     orderReset.hidden = isDefaultOrder();
@@ -628,7 +711,7 @@
         Array.prototype.forEach.call(container.children, function (li) { bySlugEl[slugOf(li)] = li; });
         flip(container, function () { defaults.forEach(function (p) { if (bySlugEl[p.slug]) container.appendChild(bySlugEl[p.slug]); }); });
       };
-      restore(featuredGrid, DEFAULT_FEATURED);
+      featuredGrids.forEach(function (g) { restore(g.el, g.defaults); });
       restore(workList, DEFAULT_PROJECTS);
       saveOrder();
     });

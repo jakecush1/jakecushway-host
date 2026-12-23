@@ -71,11 +71,17 @@
           <li><a class="nav__link" href="#about" data-nav-link data-cursor="open">About</a></li>
           <li><a class="nav__link" href="#contact" data-nav-link data-cursor="open">Contact</a></li>
         </ul>
+      </nav>
+      <div class="nav__tools" role="group" aria-label="Display">
+        <button class="icon-btn weather-toggle" id="weather-toggle" type="button" aria-pressed="false" aria-label="Show my local weather" title="Match the scene to your local weather" data-cursor="open">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v1.6M5.2 5.6l1.1 1.1M2.6 12.2h1.6M18.8 5.6l-1.1 1.1"/><path d="M8.3 9.6a4.2 4.2 0 0 1 7.6-1.4"/><path d="M8 20.2h9.2a3.6 3.6 0 0 0 .5-7.2 5.2 5.2 0 0 0-10-1.1A4.2 4.2 0 0 0 8 20.2Z"/></svg>
+          <span class="weather-toggle__label" id="weather-label" aria-live="polite"></span>
+        </button>
         <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Day mode" title="Switch between night and day" data-cursor="open">
           <svg class="icon theme-toggle__sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
           <svg class="icon theme-toggle__moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
         </button>
-      </nav>
+      </div>
     </header>
 
     <main id="main">
@@ -110,10 +116,10 @@
             <span class="display__line">Selected work <span class="display__dash" aria-hidden="true"></span></span>
             <span class="display__line">from tools to platforms</span>
           </h2>
-          <p class="mono label reveal" id="work-count" style="--i:2" aria-live="polite">2023 — 2026 · 13 Projects</p>
+          <p class="mono label reveal" id="work-count" style="--i:2" aria-live="polite">2023 — 2026 · 16 Projects</p>
         </div>
 
-        <ul class="wrap featured" id="featured-grid" aria-label="Featured projects"></ul>
+        <div id="featured-sections"></div>
 
         <div class="wrap filters">
           <span class="mono label filters__label" id="filters-label">Filter by:</span>
@@ -131,36 +137,22 @@
       <!-- ============ ABOUT ============ -->
       <section class="section about" id="about" aria-labelledby="about-title">
         <div class="wrap">
-          <h2 class="display about__statement reveal" id="about-title">
-            <span class="display__line">Built in <span class="chip"><img src="photos/web/about-chip-1-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></span> Victoria,</span>
-            <span class="display__line">shipped <span class="chip"><img src="photos/web/about-chip-2-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></span> everywhere.</span>
-          </h2>
-
+          <h2 class="mono label about__label reveal" id="about-title">About</h2>
           <div class="about__grid">
             <div class="about__bio reveal">
-              <p>I'm a software developer in Victoria, BC, finishing a Computer Science degree at the University of Victoria (December 2026) after a full-stack diploma at Selkirk College. Right now I'm an Operations &amp; Technician Intern at Open Ocean Robotics, building React features in DataXplorer — the platform used to pilot autonomous vessels — covering past-trip review, data tracking and the testing behind new features.</p>
-              <p>Before that I was at Selkirk Innovates, shipping features for State of the Basin and Basin Climate Source, and I spent two years designing, building and hosting client sites on my own Linux server. I co-founded UVic Hacks, which runs events for 300+ students. Off hours I build browser audio tools, render things in Three.js and make music.</p>
+              <p>I'm a software developer in Victoria, BC, with a BSc in Computer Science from the University of Victoria and a full-stack diploma from Selkirk College. I'm now a Research Assistant at the UVic ACIS Robotics Lab, after a year-long co-op at Open Ocean Robotics building React features in DataXplorer, the platform used to pilot autonomous vessels, and an internship at Selkirk Innovates. I co-founded UVic Hacks, which runs events for 300+ students, and off hours I build browser audio tools, render things in Three.js and make music.</p>
             </div>
-            <dl class="facts reveal" style="--i:1">
-              <div class="facts__row"><dt class="mono label">Now</dt><dd>Operations &amp; Technician Intern, Open Ocean Robotics</dd></div>
-              <div class="facts__row"><dt class="mono label">Studying</dt><dd>BSc Computer Science, University of Victoria — Dec 2026</dd></div>
-              <div class="facts__row"><dt class="mono label">Based in</dt><dd>Victoria, BC · Pacific time</dd></div>
-              <div class="facts__row"><dt class="mono label">Stack</dt><dd>React, Vue, JavaScript, Python, C, Rust, Java, SQL, Three.js, Web Audio, Docker, Linux, Nginx</dd></div>
-              <div class="facts__row"><dt class="mono label">Open to</dt><dd>New-grad roles from 2027 · freelance builds</dd></div>
+            <dl class="facts reveal" style="--i:1" aria-label="Timeline">
+              <div class="facts__row"><dt class="mono label">Now</dt><dd>Research Assistant, UVic ACIS Robotics Lab</dd></div>
+              <div class="facts__row"><dt class="mono label">2026</dt><dd>BSc Computer Science, University of Victoria</dd></div>
+              <div class="facts__row"><dt class="mono label">2026</dt><dd>Co-op, Operations &amp; Technician, Open Ocean Robotics</dd></div>
+              <div class="facts__row"><dt class="mono label">2026 — Now</dt><dd>Co-founder, UVic Hacks</dd></div>
+              <div class="facts__row"><dt class="mono label">2023 — 2025</dt><dd>Freelance web developer</dd></div>
+              <div class="facts__row"><dt class="mono label">2023 — 2024</dt><dd>Full Stack Developer Intern, Selkirk Innovates</dd></div>
+              <div class="facts__row"><dt class="mono label">Before</dt><dd>Full-stack diploma, Selkirk College</dd></div>
             </dl>
           </div>
         </div>
-
-        <div class="wrap about__exp-head">
-          <p class="mono label reveal">Experience</p>
-        </div>
-        <ul class="rows rows--exp" aria-label="Experience">
-          <li class="row row--static reveal" style="--i:0"><div class="row__inner"><span class="row__org">Open Ocean Robotics</span><span class="row__role">Operations &amp; Technician Intern</span><span class="row__dates mono">Jan 2026 — Present</span></div></li>
-          <li class="row row--static reveal" style="--i:1"><div class="row__inner"><span class="row__org">DataAnnotation</span><span class="row__role">AI Quality Assurance &amp; LLM Trainer</span><span class="row__dates mono">Sep 2026 — Present</span></div></li>
-          <li class="row row--static reveal" style="--i:2"><div class="row__inner"><span class="row__org">Selkirk Innovates</span><span class="row__role">Full Stack Developer Intern</span><span class="row__dates mono">May 2023 — May 2024</span></div></li>
-          <li class="row row--static reveal" style="--i:3"><div class="row__inner"><span class="row__org">Freelance</span><span class="row__role">Web developer — design, build, deploy and host</span><span class="row__dates mono">Sep 2023 — Sep 2025</span></div></li>
-          <li class="row row--static reveal" style="--i:4"><div class="row__inner"><span class="row__org">UVic Hacks</span><span class="row__role">Co-founder — hackathons and workshops for 300+ students</span><span class="row__dates mono">2026 — Present</span></div></li>
-        </ul>
       </section>
 
       <!-- ============ CONTACT ============ -->
@@ -168,7 +160,7 @@
         <div class="wrap contact__grid">
           <div class="contact__intro">
             <h2 class="display reveal" id="contact-title">Say hey.</h2>
-            <p class="reveal" style="--i:1">Have a project, a role, or just want to talk about browser audio? Tell me what you're working on and I'll get back within a day or two. Or email me directly at <a class="link" href="mailto:jakecushway96@gmail.com">jakecushway96@gmail.com</a>.</p>
+            <p class="reveal" style="--i:1">Have a project or a role in mind? Feel free to reach out here, or email me at <a class="link" href="mailto:jakecushway96@gmail.com">jakecushway96@gmail.com</a>.</p>
           </div>
 
           <form class="form reveal" id="contact-form" action="https://formspree.io/f/mwprojze" method="post" novalidate style="--i:2">
