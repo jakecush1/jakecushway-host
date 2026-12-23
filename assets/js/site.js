@@ -1,5 +1,5 @@
 /* jakecushway.ca — site behaviour
-   Nav, menu overlay, clocks, contact panel, reveal-on-scroll,
+   Nav pill, clocks, contact panel, reveal-on-scroll,
    work list (from window.PROJECTS), case-study drawer, previews, cursor, form. */
 (function () {
   'use strict';
@@ -121,23 +121,37 @@
     if (cb) setTimeout(cb, reduced ? 50 : 750);
   }
 
-  /* ---------------- Menu overlay ---------------- */
-  var menu = $('#menu');
-  var menuOpen = $('#menu-open');
-  if (menu && menuOpen) {
-    menuOpen.addEventListener('click', function () {
-      openDialog(menu, { opener: menuOpen, initialFocus: '#menu-close' });
-    });
-    $('#menu-close').addEventListener('click', function () { closeDialog(); });
-    $$('[data-menu-link]', menu).forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        var hash = a.getAttribute('href');
-        if (!hash || hash.charAt(0) !== '#') return;
-        e.preventDefault();
-        closeDialog({ skipRestore: true });
-        setTimeout(function () { scrollToHash(hash); }, 80);
+  /* ---------------- Nav pill: mark the section in view ---------------- */
+  var navLinks = $$('[data-nav-link]');
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    var navIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        navLinks.forEach(function (a) {
+          var on = a.getAttribute('href') === '#' + en.target.id;
+          a.classList.toggle('is-current', on);
+          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
       });
-    });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach(function (a) { var sec = $(a.getAttribute('href')); if (sec) navIO.observe(sec); });
+    // Back at the top, in the hero, no section is current.
+    window.addEventListener('scroll', function () {
+      if ((window.scrollY || 0) < 200) navLinks.forEach(function (a) { a.classList.remove('is-current'); a.removeAttribute('aria-current'); });
+    }, { passive: true });
+  }
+
+  /* ---------------- Day / night ---------------- */
+  var themeToggle = $('#theme-toggle');
+  if (themeToggle) {
+    var setTheme = function (day, save) {
+      if (day) html.setAttribute('data-theme', 'day'); else html.removeAttribute('data-theme');
+      themeToggle.setAttribute('aria-pressed', day ? 'true' : 'false');
+      var meta = $('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', day ? '#ffffff' : '#000000');
+      if (save) { try { if (day) localStorage.setItem('jc.theme', 'day'); else localStorage.removeItem('jc.theme'); } catch (e) {} }
+    };
+    setTheme(html.getAttribute('data-theme') === 'day', false);
+    themeToggle.addEventListener('click', function () { setTheme(html.getAttribute('data-theme') !== 'day', true); });
   }
 
   /* ---------------- Contact panel ---------------- */
@@ -219,9 +233,30 @@
   var PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS.slice() : [];
   if (!PROJECTS.length) console.warn('[site] window.PROJECTS is missing or empty.');
   var CATEGORY_ORDER = ['Audio', 'Tools', 'Client work', 'Product', 'Experiments'];
-  var HERO_ORDER = ['city-square', 'dancing-thunes', 'python-bug-drills', 'reprise', 'bedroom-studio', 'sideproj', 'parola', 'vantage-saunas', 'ai-photobooth', 'obamafy', 'mathine'];
+  var HERO_ORDER = ['city-square', 'reprise', 'python-bug-drills', 'parola', 'vantage-saunas', 'mathine', 'dancing-thunes', 'bedroom-studio', 'sideproj', 'ai-photobooth', 'obamafy'];
   var bySlug = {};
   PROJECTS.forEach(function (p) { bySlug[p.slug] = p; });
+
+  /* A visitor's own order (set by dragging) lives in their browser. projects-data.js is the default. */
+  var ORDER_KEY = 'jc.projectOrder.v1';
+  var DEFAULT_PROJECTS = PROJECTS.slice();
+  var DEFAULT_FEATURED = PROJECTS.filter(function (p) { return p.featured; });
+  function readOrder() {
+    try { var o = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function writeOrder(o) {
+    try { if (o.list || o.featured) localStorage.setItem(ORDER_KEY, JSON.stringify(o)); else localStorage.removeItem(ORDER_KEY); } catch (e) {}
+  }
+  // Saved slugs first, in their saved order. A project added since then slots in at its default position.
+  function withSavedOrder(defaults, saved) {
+    if (!Array.isArray(saved)) return defaults.slice();
+    var out = [];
+    saved.forEach(function (s) { var p = bySlug[s]; if (p && defaults.indexOf(p) !== -1 && out.indexOf(p) === -1) out.push(p); });
+    defaults.forEach(function (p, i) { if (out.indexOf(p) === -1) out.splice(Math.min(i, out.length), 0, p); });
+    return out;
+  }
+  var savedOrder = readOrder();
+  PROJECTS = withSavedOrder(DEFAULT_PROJECTS, savedOrder.list);
 
   function imgSrc(p, small) { return small ? (p.imageSmall || p.image) : (p.image || p.imageSmall); }
   function hasImage(p) { return !!(p.image || p.imageSmall); }
@@ -302,7 +337,7 @@
   /* Featured grid */
   var featuredGrid = $('#featured-grid');
   if (featuredGrid) {
-    var featured = PROJECTS.filter(function (p) { return p.featured; });
+    var featured = withSavedOrder(DEFAULT_FEATURED, savedOrder.featured);
     // Rows of three when the count divides by three; otherwise pairs, so four cards sit 2 x 2.
     var pairs = featured.length % 3 !== 0;
     featuredGrid.classList.toggle('featured--pairs', pairs);
@@ -418,6 +453,187 @@
     workList.addEventListener('pointerleave', function () { pv.on = false; rowPreview.classList.remove('is-visible'); });
   }
 
+  /* ---------------- Drag to reorder ---------------- */
+  // Pointer-driven sorting for a list or grid of <li>. A mouse drag starts after a few pixels of
+  // movement; on touch it starts after a short press-and-hold, so swiping still scrolls the page.
+  // A plain click or tap is untouched and still opens the case study.
+  var sorting = null;
+  function slugOf(li) { var el = li.hasAttribute('data-slug') ? li : $('[data-slug]', li); return el ? el.getAttribute('data-slug') : ''; }
+  function visibleItems(container) { return Array.prototype.filter.call(container.children, function (el) { return !el.hidden; }); }
+  // Run a DOM change and slide every other item from where it was to where it ends up.
+  function flip(container, mutate, skip) {
+    if (reduced) { mutate(); return; }
+    var els = visibleItems(container).filter(function (el) { return el !== skip; });
+    var first = els.map(function (el) { return el.getBoundingClientRect(); });
+    mutate();
+    els.forEach(function (el, i) {
+      el.style.transition = 'none'; el.style.transform = '';
+      var last = el.getBoundingClientRect();
+      var dx = first[i].left - last.left, dy = first[i].top - last.top;
+      if (!dx && !dy) { el.style.transition = ''; return; }
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      void el.offsetWidth;
+      el.style.transition = 'transform .24s cubic-bezier(.22, 1, .36, 1)';
+      el.style.transform = '';
+      clearTimeout(el._flipTimer);
+      el._flipTimer = setTimeout(function () { el.style.transition = ''; }, 280);
+    });
+  }
+  function makeSortable(container, opts) {
+    var axisY = opts.axis === 'y';
+    var pending = null; // pointer is down on an item, drag not started yet
+    var st = null;      // the drag in progress
+
+    function place() {
+      var r = st.el.getBoundingClientRect();
+      var lx = r.left - st.tx, ly = r.top - st.ty; // where the item sits in the layout, ignoring our offset
+      st.tx = axisY ? 0 : st.px - st.gx - lx;
+      st.ty = st.py - st.gy - ly;
+      st.el.style.transform = 'translate3d(' + st.tx.toFixed(1) + 'px,' + st.ty.toFixed(1) + 'px,0)';
+      return { left: lx, top: ly };
+    }
+    function reorder() {
+      if (performance.now() < st.cool) return;
+      var els = visibleItems(container), from = els.indexOf(st.el), over = null, r = null;
+      for (var i = 0; i < els.length; i++) {
+        if (els[i] === st.el) continue;
+        r = els[i].getBoundingClientRect();
+        if (st.py >= r.top && st.py <= r.bottom && (axisY || (st.px >= r.left && st.px <= r.right))) { over = els[i]; break; }
+      }
+      if (!over) return;
+      var to = els.indexOf(over), home = place();
+      // Only swap once the pointer is past the middle of the item it is over, so two items of
+      // different sizes cannot flick back and forth.
+      var sameRow = !axisY && Math.abs(r.top - home.top) < r.height / 2;
+      var pos = sameRow ? st.px : st.py, mid = sameRow ? (r.left + r.right) / 2 : (r.top + r.bottom) / 2;
+      if (to > from ? pos < mid : pos > mid) return;
+      flip(container, function () { container.insertBefore(st.el, to > from ? over.nextSibling : over); }, st.el);
+      st.cool = performance.now() + 180;
+      st.changed = true;
+      place();
+    }
+    function edgeScroll() {
+      if (!st) return;
+      var edge = 90, max = 16, d = 0;
+      if (st.py < edge) d = -max * (1 - Math.max(st.py, 0) / edge);
+      else if (st.py > window.innerHeight - edge) d = max * (1 - Math.max(window.innerHeight - st.py, 0) / edge);
+      if (d) { window.scrollTo({ top: (window.scrollY || 0) + d, behavior: 'instant' }); place(); reorder(); }
+      st.raf = requestAnimationFrame(edgeScroll);
+    }
+    function begin() {
+      var p = pending; pending = null;
+      clearTimeout(p.timer);
+      var r = p.el.getBoundingClientRect();
+      st = { el: p.el, id: p.id, px: p.x, py: p.y, gx: p.sx - r.left, gy: p.sy - r.top, tx: 0, ty: 0, cool: 0, changed: false, raf: 0 };
+      sorting = st;
+      clearTimeout(st.el._flipTimer);
+      st.el.style.transition = 'none';
+      st.el.classList.add('is-dragging');
+      html.classList.add('is-sorting');
+      if (cursorLabel) cursorLabel.textContent = 'Move';
+      place();
+      st.raf = requestAnimationFrame(edgeScroll);
+    }
+    function end(cancelled) {
+      if (pending) { clearTimeout(pending.timer); pending = null; }
+      if (!st) return;
+      var s = st; st = null; sorting = null;
+      cancelAnimationFrame(s.raf);
+      html.classList.remove('is-sorting');
+      s.el.style.transition = reduced ? 'none' : 'transform .24s cubic-bezier(.22, 1, .36, 1)';
+      s.el.style.transform = '';
+      setTimeout(function () { s.el.classList.remove('is-dragging'); s.el.style.transition = ''; }, reduced ? 0 : 260);
+      // The pointer was released over the item: swallow the click that follows so the drag does not also open it.
+      var swallow = function (e) { e.preventDefault(); e.stopPropagation(); };
+      window.addEventListener('click', swallow, true);
+      setTimeout(function () { window.removeEventListener('click', swallow, true); }, 60);
+      if (s.changed && !cancelled) opts.onChange();
+    }
+
+    container.addEventListener('pointerdown', function (e) {
+      if (st || pending || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      var el = e.target.closest ? e.target.closest('li') : null;
+      while (el && el.parentNode !== container) el = el.parentNode && el.parentNode.closest ? el.parentNode.closest('li') : null;
+      if (!el) return;
+      pending = { el: el, id: e.pointerId, touch: e.pointerType === 'touch', sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, timer: 0 };
+      if (pending.touch) pending.timer = setTimeout(function () { if (pending) begin(); }, 320);
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (pending && e.pointerId === pending.id) {
+        pending.x = e.clientX; pending.y = e.clientY;
+        var far = Math.abs(e.clientX - pending.sx) + Math.abs(e.clientY - pending.sy);
+        if (pending.touch) { if (far > 10) { clearTimeout(pending.timer); pending = null; } } // a swipe: let the page scroll
+        else if (far > 6) begin();
+      }
+      if (st && e.pointerId === st.id) { st.px = e.clientX; st.py = e.clientY; place(); reorder(); }
+    }, { passive: true });
+    var release = function (e) {
+      if (pending && e.pointerId === pending.id) { clearTimeout(pending.timer); pending = null; }
+      if (st && e.pointerId === st.id) end(e.type === 'pointercancel');
+    };
+    document.addEventListener('pointerup', release);
+    document.addEventListener('pointercancel', release);
+    // While an item is held on a touch screen, the finger moves the item, not the page.
+    document.addEventListener('touchmove', function (e) { if (st) e.preventDefault(); }, { passive: false });
+    container.addEventListener('contextmenu', function (e) { if (st || (pending && pending.touch)) e.preventDefault(); });
+    container.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    // Keyboard: Alt + arrow keys move the focused item one place.
+    container.addEventListener('keydown', function (e) {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      var back = e.key === 'ArrowUp' || e.key === 'ArrowLeft', fwd = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+      if (!back && !fwd) return;
+      var el = e.target.closest('li');
+      while (el && el.parentNode !== container) el = el.parentNode.closest('li');
+      if (!el) return;
+      var els = visibleItems(container), i = els.indexOf(el), other = els[i + (back ? -1 : 1)];
+      e.preventDefault();
+      if (!other) return;
+      flip(container, function () { container.insertBefore(el, back ? other : other.nextSibling); });
+      if (e.target.focus) e.target.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'nearest' });
+      opts.onChange();
+    });
+  }
+
+  var orderReset = $('#order-reset');
+  function isDefaultOrder() {
+    var cur = featuredGrid ? Array.prototype.map.call(featuredGrid.children, slugOf) : [];
+    var listNow = PROJECTS.map(function (p) { return p.slug; });
+    return cur.join() === DEFAULT_FEATURED.map(function (p) { return p.slug; }).join() &&
+      listNow.join() === DEFAULT_PROJECTS.map(function (p) { return p.slug; }).join();
+  }
+  function saveOrder() {
+    if (workList) {
+      // Keep PROJECTS in step with the rows, so the drawer's Previous / Next follow the order on screen.
+      var rank = {};
+      Array.prototype.forEach.call(workList.children, function (li, i) { rank[slugOf(li)] = i; });
+      PROJECTS.sort(function (a, b) { return rank[a.slug] - rank[b.slug]; });
+    }
+    var isDefault = isDefaultOrder();
+    writeOrder(isDefault ? {} : {
+      list: PROJECTS.map(function (p) { return p.slug; }),
+      featured: featuredGrid ? Array.prototype.map.call(featuredGrid.children, slugOf) : undefined
+    });
+    if (orderReset) orderReset.hidden = isDefault;
+  }
+  if (featuredGrid) makeSortable(featuredGrid, { onChange: saveOrder });
+  if (workList) makeSortable(workList, { axis: 'y', onChange: saveOrder });
+  if (orderReset) {
+    orderReset.hidden = isDefaultOrder();
+    orderReset.addEventListener('click', function () {
+      var restore = function (container, defaults) {
+        if (!container) return;
+        var bySlugEl = {};
+        Array.prototype.forEach.call(container.children, function (li) { bySlugEl[slugOf(li)] = li; });
+        flip(container, function () { defaults.forEach(function (p) { if (bySlugEl[p.slug]) container.appendChild(bySlugEl[p.slug]); }); });
+      };
+      restore(featuredGrid, DEFAULT_FEATURED);
+      restore(workList, DEFAULT_PROJECTS);
+      saveOrder();
+    });
+  }
+
   /* ---------------- Case-study drawer ---------------- */
   var drawer = $('#case');
   var drawerPanel = $('#case-panel');
@@ -513,44 +729,6 @@
       requestAnimationFrame(function () { html.style.scrollBehavior = ''; });
     }
     setTimeout(routeFromHash, 50);
-  }
-
-  /* ---------------- Hero: floating labels ---------------- */
-  var labelsWrap = $('#hero-labels');
-  if (labelsWrap && hero) {
-    var labels = $$('.hero__label', labelsWrap);
-    // [x, y] — x: 'l' (left gutter), 'r' (right gutter) or fraction; y: fraction of hero height
-    var SLOTS = [['l', .13], [.28, .13], [.52, .13], ['r', .13], [.28, .34], [.52, .45], ['r', .5], ['l', .9], ['l', .8]];
-    var occupied = {};
-    function gutter() { return parseFloat(getComputedStyle(hero).getPropertyValue('--gutter')) || 24; }
-    function place(label, slot, animate) {
-      var w = hero.clientWidth, h = hero.clientHeight, g = gutter();
-      var s = SLOTS[slot];
-      var lw = label.offsetWidth || 120;
-      var x = s[0] === 'l' ? g : s[0] === 'r' ? (w - g - lw) : w * s[0];
-      var y = h * s[1];
-      if (!animate) label.style.transition = 'none';
-      label.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
-      if (!animate) { void label.offsetHeight; label.style.transition = ''; }
-      var old = label.getAttribute('data-slot'); if (old != null) delete occupied[old];
-      occupied[slot] = true; label.setAttribute('data-slot', slot);
-    }
-    labels.forEach(function (l) { place(l, +l.getAttribute('data-slot') || 0, false); });
-    var relayout = function () { labels.forEach(function (l) { place(l, +l.getAttribute('data-slot'), false); }); };
-    var rt; var queueRelayout = function () { clearTimeout(rt); rt = setTimeout(relayout, 120); };
-    window.addEventListener('resize', queueRelayout);
-    window.addEventListener('load', relayout);
-    fontsReady.then(relayout);
-    if ('ResizeObserver' in window) new ResizeObserver(queueRelayout).observe(hero);
-    if (!reduced) {
-      setInterval(function () {
-        if (document.hidden || window.scrollY > hero.offsetHeight) return;
-        var free = []; for (var i = 0; i < SLOTS.length; i++) if (!occupied[i]) free.push(i);
-        if (!free.length) return;
-        var label = labels[Math.floor(Math.random() * labels.length)];
-        place(label, free[Math.floor(Math.random() * free.length)], true);
-      }, 7000);
-    }
   }
 
   /* ---------------- Reveal on scroll ---------------- */

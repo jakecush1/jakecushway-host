@@ -1,6 +1,7 @@
 /* projects-data.js — the single source of truth for the Work section.
    Plain script (no module): defines window.PROJECTS.
-   Order = display order (list rows, drawer prev/next).
+   Order = default display order (list rows, drawer prev/next). Visitors can drag cards and rows
+   into their own order, which is kept in their browser; this file is what everyone starts with.
    featured: true  -> large card in the Selected work grid (4 show as a 2 x 2 grid, 3 as one row).
    heroPill: true  -> pill in the hero stack; pill order follows this array.
    Categories used: Audio · Tools · Client work · Product · Experiments
@@ -45,72 +46,12 @@ window.PROJECTS = [
   },
 
   {
-    slug: 'dancing-thunes',
-    title: '3D Dancing Thunes',
-    kicker: 'A 3D dance party in the browser for the band The Thunes: put up to eight dancers on a stage, pick a song and a setting, and share the scene as a link.',
-    category: 'Experiments',
-    year: '2026',
-    featured: true,
-    heroPill: true,
-    role: 'Design, 3D, development',
-    tags: ['Three.js', 'Animation', 'Audio'],
-    tech: ['Three.js', 'TypeScript', 'Web Audio API', 'Vite', 'Vitest', 'Vercel'],
-    image: 'photos/web/dancing-thunes-1600.webp',
-    imageSmall: 'photos/web/dancing-thunes-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'Four dancers, a yellow robot, two men and a purple alien, on a city street at sunset in front of parked cars and traffic lights, with a dock of dancer slots along the bottom.',
-    links: { live: '/dancing-thunes/', repo: 'https://github.com/jakecush1/thunes' },
-    gallery: [
-      {
-        image: 'photos/web/dancing-thunes-boat-1600.webp',
-        imageSmall: 'photos/web/dancing-thunes-boat-800.webp',
-        alt: 'The four dancers on the deck of a red sailboat at sea, with The Thunes logo painted on the sail.',
-        caption: 'The ocean setting: the dancers on the deck of a sailboat with the band’s logo on the sail.'
-      },
-      {
-        image: 'photos/web/dancing-thunes-forest-1600.webp',
-        imageSmall: 'photos/web/dancing-thunes-forest-800.webp',
-        alt: 'The four dancers in a forest clearing, with the scene panel open showing place and sky choices and camera sliders.',
-        caption: 'The forest setting with the scene panel open: four places, four skies and an orbiting camera.'
-      }
-    ],
-    body: [
-      'A browser dance stage made for the band The Thunes. Put up to eight dancers on stage, give each one a character and a dance, and they lock to the beat of the song. Settings include a forest, a city street at sunset, a desert and a sailboat, and a share link carries the whole scene in its URL.',
-      'Built with Three.js and TypeScript, with no UI framework. The crew is led by Jack and Luc, the music is the band’s own recordings, and any dance plays on any character. It is also the nightclub in Medieval Metaverse.'
-    ]
-  },
-
-  {
-    slug: 'python-bug-drills',
-    title: 'Python Bug Drills',
-    kicker: 'Practice for debugging interviews: 107 Python files with 295 planted bugs. Find the line, say what happens at runtime, then prove your fix against hidden tests, all in the browser.',
-    category: 'Tools',
-    year: '2026',
-    featured: false,
-    heroPill: true,
-    role: 'Design and development',
-    tags: ['Python', 'Pyodide', 'Interview prep'],
-    tech: ['JavaScript', 'Python', 'Pyodide', 'CodeMirror', 'WebAssembly', 'Vercel'],
-    image: 'photos/web/python-bug-drills-1600.webp',
-    imageSmall: 'photos/web/python-bug-drills-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'Python bug drills: a 20-line Python function in a code editor on the left with an output and helpers panel below it, and on the right an answer form asking for the line, what happens at runtime and the fix.',
-    links: { live: '/python-bug-drills/', repo: 'https://github.com/jakecush1/python-debugging-practice-app' },
-    body: [
-      'Practice for the debugging round of a Python interview. Each drill is a Python file with planted bugs: you name the line, say what happens when it runs and give the fix, then edit the code and prove it against a hidden test. There are 107 drills and 295 bugs across 16 topics, from pagination and retries to dates and money, in three sizes up to 400-line files with eight bugs, plus mock-interview files that mix bug kinds the way a real round does.',
-      'Python runs in the page through Pyodide, so Run, a console line and the hidden tests all work with no account, no server and no AI. The score bar tracks which kinds of bug you miss most, and the Mixed setting leans towards those. A verify script checks every drill before it ships: the tests must fail on the code as written, pass once every bug is fixed, and catch each bug on its own.'
-    ]
-  },
-
-  {
     slug: 'reprise',
     title: 'RepRise',
     kicker: 'A workout app for iPhone that now runs in the browser too: build a plan by hand, from a template or with an AI coach, then log every set and keep the streak alive.',
     category: 'Product',
     year: '2026',
-    featured: false,
+    featured: true,
     heroPill: true,
     role: 'Design, mobile and API development',
     tags: ['React Native', 'Full-stack', 'AI'],
@@ -135,56 +76,25 @@ window.PROJECTS = [
   },
 
   {
-    slug: 'bedroom-studio',
-    title: 'Bedroom Studio',
-    kicker: 'A rainy-night 3D bedroom studio where every machine on the desk is a working instrument, including the JC-808.',
-    category: 'Audio',
+    slug: 'python-bug-drills',
+    title: 'Python Bug Drills',
+    kicker: 'Practice for debugging interviews: 107 Python files with 295 planted bugs. Find the line, say what happens at runtime, then prove your fix against hidden tests, all in the browser.',
+    category: 'Tools',
     year: '2026',
     featured: true,
     heroPill: true,
-    role: 'Design, 3D, audio engineering',
-    tags: ['Three.js', 'Web Audio', 'DSP'],
-    tech: ['Three.js', 'Web Audio API', 'AudioWorklet', 'Basic Pitch', 'Vite', 'Vercel'],
-    image: 'photos/web/bedroom-studio-1600.webp',
-    imageSmall: 'photos/web/bedroom-studio-800.webp',
+    role: 'Design and development',
+    tags: ['Python', 'Pyodide', 'Interview prep'],
+    tech: ['JavaScript', 'Python', 'Pyodide', 'CodeMirror', 'WebAssembly', 'Vercel'],
+    image: 'photos/web/python-bug-drills-1600.webp',
+    imageSmall: 'photos/web/python-bug-drills-800.webp',
     imageW: 1600,
     imageH: 1000,
-    imageAlt: 'Room 808: a dim 3D bedroom at night with a desk lamp, monitor, drum machine, keyboard and rain outside the window.',
-    links: { live: '/bedroom-studio/', repo: 'https://github.com/jakecush1/bedroom-studio' },
+    imageAlt: 'Python bug drills: a 20-line Python function in a code editor on the left with an output and helpers panel below it, and on the right an answer form asking for the line, what happens at runtime and the fix.',
+    links: { live: '/python-bug-drills/', repo: 'https://github.com/jakecush1/python-debugging-practice-app' },
     body: [
-      'A lofi 3D bedroom where every machine on the desk is a working audio tool. Click one and the camera walks up and opens it.',
-      'The centrepiece is the JC-808, a drum machine and synth built from scratch on the Web Audio API, with twelve modelled voices, a 16-step sequencer, share links and WAV export. Around it are a tuner, autotune, auto-mastering and chiptune tools, all running in the browser.'
-    ]
-  },
-
-  {
-    slug: 'sideproj',
-    title: 'Interactive Tavern',
-    kicker: 'A band page for Side Project built as an interactive 3D medieval tavern: click the glowing objects to play their songs.',
-    category: 'Experiments',
-    year: '2026',
-    featured: true,
-    heroPill: true,
-    role: 'Design, 3D, development',
-    tags: ['React Three Fiber', '3D', 'Audio'],
-    tech: ['React', 'TypeScript', 'React Three Fiber', 'Zustand', 'Howler.js', 'Tailwind CSS', 'Vite'],
-    image: 'photos/web/sideproj-1600.webp',
-    imageSmall: 'photos/web/sideproj-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'A 3D medieval tavern: four musicians seated around a round table on a red rug, a barmaid, drinkers at the bar, a fireplace and banners, with a song list panel in the corner.',
-    links: { live: 'https://sideproj.ca', repo: 'https://github.com/jakecush1/3js-interactive-tavern' },
-    gallery: [
-      {
-        image: 'photos/web/sideproj-band-1600.webp',
-        imageSmall: 'photos/web/sideproj-band-800.webp',
-        alt: 'Close-up of the four band members with their instruments around a candlelit round table.',
-        caption: 'The band at their table: each musician has a band member’s face on a 3D body built in code.'
-      }
-    ],
-    body: [
-      'A band page for Side Project built as a 3D medieval tavern. Click a glowing object to hear one of the band’s songs, with a small player in the corner for the setlist.',
-      'Built with React Three Fiber, Zustand and Howler.js. The characters are built in code and walk, dance and stagger around the room, and the wood, stone and cloth textures are painted at runtime. It is also the tavern in Medieval Metaverse.'
+      'Practice for the debugging round of a Python interview. Each drill is a Python file with planted bugs: you name the line, say what happens when it runs and give the fix, then edit the code and prove it against a hidden test. There are 107 drills and 295 bugs across 16 topics, from pagination and retries to dates and money, in three sizes up to 400-line files with eight bugs, plus mock-interview files that mix bug kinds the way a real round does.',
+      'Python runs in the page through Pyodide, so Run, a console line and the hidden tests all work with no account, no server and no AI. The score bar tracks which kinds of bug you miss most, and the Mixed setting leans towards those. A verify script checks every drill before it ships: the tests must fail on the code as written, pass once every bug is fixed, and catch each bug on its own.'
     ]
   },
 
@@ -194,7 +104,7 @@ window.PROJECTS = [
     kicker: 'A free Mac app that writes down what you say, or a whole call, as it’s spoken, then summarises it with AI. Everything runs on your own Mac. There’s a web version too.',
     category: 'Tools',
     year: '2026',
-    featured: false,
+    featured: true,
     heroPill: true,
     role: 'Design and development',
     tags: ['macOS app', 'Speech-to-text', 'On-device AI'],
@@ -258,6 +168,121 @@ window.PROJECTS = [
   },
 
   {
+    slug: 'mathine',
+    title: 'Mathiné',
+    kicker: 'A UVic student workspace that pulls Brightspace deadlines into one dashboard, to-do list and calendar.',
+    category: 'Product',
+    year: '2025',
+    featured: false,
+    heroPill: true,
+    role: 'Full-stack development',
+    tags: ['Vue.js', 'Nginx', 'Product'],
+    tech: ['Vue.js', 'JavaScript', 'Nginx', 'Linux', 'Brightspace'],
+    build: 'hand-built',
+    image: 'photos/web/mathine-1600.webp',
+    imageSmall: 'photos/web/mathine-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Mathiné landing page on mathine.uvic.ca with UVic branding and a navigation bar for Kanban, Calendar, Brain Dump and Brightspace courses.',
+    links: { live: 'https://mathine.uvic.ca' },
+    body: [
+      'A workspace for UVic students that brings Brightspace deadlines, to-dos, a calendar and notes into one place.',
+      'An INSPIRE UVic project. I worked on it in Vue.js, fixing bugs and refining the UX from student feedback.'
+    ]
+  },
+
+  {
+    slug: 'dancing-thunes',
+    title: '3D Dancing Thunes',
+    kicker: 'A 3D dance party in the browser for the band The Thunes: put up to eight dancers on a stage, pick a song and a setting, and share the scene as a link.',
+    category: 'Experiments',
+    year: '2026',
+    featured: false,
+    heroPill: true,
+    role: 'Design, 3D, development',
+    tags: ['Three.js', 'Animation', 'Audio'],
+    tech: ['Three.js', 'TypeScript', 'Web Audio API', 'Vite', 'Vitest', 'Vercel'],
+    image: 'photos/web/dancing-thunes-1600.webp',
+    imageSmall: 'photos/web/dancing-thunes-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Four dancers, a yellow robot, two men and a purple alien, on a city street at sunset in front of parked cars and traffic lights, with a dock of dancer slots along the bottom.',
+    links: { live: '/dancing-thunes/', repo: 'https://github.com/jakecush1/thunes' },
+    gallery: [
+      {
+        image: 'photos/web/dancing-thunes-boat-1600.webp',
+        imageSmall: 'photos/web/dancing-thunes-boat-800.webp',
+        alt: 'The four dancers on the deck of a red sailboat at sea, with The Thunes logo painted on the sail.',
+        caption: 'The ocean setting: the dancers on the deck of a sailboat with the band’s logo on the sail.'
+      },
+      {
+        image: 'photos/web/dancing-thunes-forest-1600.webp',
+        imageSmall: 'photos/web/dancing-thunes-forest-800.webp',
+        alt: 'The four dancers in a forest clearing, with the scene panel open showing place and sky choices and camera sliders.',
+        caption: 'The forest setting with the scene panel open: four places, four skies and an orbiting camera.'
+      }
+    ],
+    body: [
+      'A browser dance stage made for the band The Thunes. Put up to eight dancers on stage, give each one a character and a dance, and they lock to the beat of the song. Settings include a forest, a city street at sunset, a desert and a sailboat, and a share link carries the whole scene in its URL.',
+      'Built with Three.js and TypeScript, with no UI framework. The crew is led by Jack and Luc, the music is the band’s own recordings, and any dance plays on any character. It is also the nightclub in Medieval Metaverse.'
+    ]
+  },
+
+  {
+    slug: 'bedroom-studio',
+    title: 'Bedroom Studio',
+    kicker: 'A rainy-night 3D bedroom studio where every machine on the desk is a working instrument, including the JC-808.',
+    category: 'Audio',
+    year: '2026',
+    featured: false,
+    heroPill: true,
+    role: 'Design, 3D, audio engineering',
+    tags: ['Three.js', 'Web Audio', 'DSP'],
+    tech: ['Three.js', 'Web Audio API', 'AudioWorklet', 'Basic Pitch', 'Vite', 'Vercel'],
+    image: 'photos/web/bedroom-studio-1600.webp',
+    imageSmall: 'photos/web/bedroom-studio-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'Room 808: a dim 3D bedroom at night with a desk lamp, monitor, drum machine, keyboard and rain outside the window.',
+    links: { live: '/bedroom-studio/', repo: 'https://github.com/jakecush1/bedroom-studio' },
+    body: [
+      'A lofi 3D bedroom where every machine on the desk is a working audio tool. Click one and the camera walks up and opens it.',
+      'The centrepiece is the JC-808, a drum machine and synth built from scratch on the Web Audio API, with twelve modelled voices, a 16-step sequencer, share links and WAV export. Around it are a tuner, autotune, auto-mastering and chiptune tools, all running in the browser.'
+    ]
+  },
+
+  {
+    slug: 'sideproj',
+    title: 'Interactive Tavern',
+    kicker: 'A band page for Side Project built as an interactive 3D medieval tavern: click the glowing objects to play their songs.',
+    category: 'Experiments',
+    year: '2026',
+    featured: false,
+    heroPill: true,
+    role: 'Design, 3D, development',
+    tags: ['React Three Fiber', '3D', 'Audio'],
+    tech: ['React', 'TypeScript', 'React Three Fiber', 'Zustand', 'Howler.js', 'Tailwind CSS', 'Vite'],
+    image: 'photos/web/sideproj-1600.webp',
+    imageSmall: 'photos/web/sideproj-800.webp',
+    imageW: 1600,
+    imageH: 1000,
+    imageAlt: 'A 3D medieval tavern: four musicians seated around a round table on a red rug, a barmaid, drinkers at the bar, a fireplace and banners, with a song list panel in the corner.',
+    links: { live: 'https://sideproj.ca', repo: 'https://github.com/jakecush1/3js-interactive-tavern' },
+    gallery: [
+      {
+        image: 'photos/web/sideproj-band-1600.webp',
+        imageSmall: 'photos/web/sideproj-band-800.webp',
+        alt: 'Close-up of the four band members with their instruments around a candlelit round table.',
+        caption: 'The band at their table: each musician has a band member’s face on a 3D body built in code.'
+      }
+    ],
+    body: [
+      'A band page for Side Project built as a 3D medieval tavern. Click a glowing object to hear one of the band’s songs, with a small player in the corner for the setlist.',
+      'Built with React Three Fiber, Zustand and Howler.js. The characters are built in code and walk, dance and stagger around the room, and the wood, stone and cloth textures are painted at runtime. It is also the tavern in Medieval Metaverse.'
+    ]
+  },
+
+  {
     slug: 'ai-photobooth',
     title: 'AI Photobooth',
     kicker: 'A Raspberry Pi photobooth with an iPad kiosk, card payments, on-the-spot prints and AI restyles delivered to your phone.',
@@ -314,30 +339,6 @@ window.PROJECTS = [
     body: [
       'Turns a photo into a two-to-four-ink screenprint poster in the style of the 2008 Hope poster, with adjustable tone splits, palettes and hatched edges.',
       'A laser mode turns the same image into an engraving and exports a PNG plus a ready-to-run LightBurn file. Everything runs in the browser.'
-    ]
-  },
-
-  {
-    slug: 'mathine',
-    title: 'Mathiné',
-    kicker: 'A UVic student workspace that pulls Brightspace deadlines into one dashboard, to-do list and calendar.',
-    category: 'Product',
-    year: '2025',
-    featured: false,
-    heroPill: true,
-    role: 'Full-stack development',
-    tags: ['Vue.js', 'Nginx', 'Product'],
-    tech: ['Vue.js', 'JavaScript', 'Nginx', 'Linux', 'Brightspace'],
-    build: 'hand-built',
-    image: 'photos/web/mathine-1600.webp',
-    imageSmall: 'photos/web/mathine-800.webp',
-    imageW: 1600,
-    imageH: 1000,
-    imageAlt: 'Mathiné landing page on mathine.uvic.ca with UVic branding and a navigation bar for Kanban, Calendar, Brain Dump and Brightspace courses.',
-    links: { live: 'https://mathine.uvic.ca' },
-    body: [
-      'A workspace for UVic students that brings Brightspace deadlines, to-dos, a calendar and notes into one place.',
-      'An INSPIRE UVic project. I worked on it in Vue.js, fixing bugs and refining the UX from student feedback.'
     ]
   },
 

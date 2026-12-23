@@ -8,6 +8,8 @@
   <link rel="canonical" href="https://www.jakecushway.ca/">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
+  <!-- Day mode is applied before first paint, so a visitor who chose it never sees a flash of night. -->
+  <script>try { if (localStorage.getItem('jc.theme') === 'day') document.documentElement.setAttribute('data-theme', 'day'); } catch (e) {}</script>
   <meta name="author" content="Jake Cushway">
 
   <meta property="og:type" content="website">
@@ -62,14 +64,18 @@
 
   <div id="page">
     <header class="nav" id="nav">
-      <button class="pill nav__menu" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" data-cursor="open">Menu</button>
-      <a class="nav__wordmark" href="#top">Jake Cushway</a>
-      <div class="nav__actions">
-        <button class="icon-btn icon-btn--expand" id="contact-open" type="button" aria-haspopup="dialog" aria-controls="contact-panel" aria-expanded="false" data-cursor="open">
-          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
-          <span class="icon-btn__label">Get in touch</span>
+      <nav class="nav__pill" aria-label="Main">
+        <a class="nav__wordmark" href="#top" aria-label="Jake Cushway, back to top"><span class="nav__wm-full">Jake Cushway</span><span class="nav__wm-short" aria-hidden="true">JC</span></a>
+        <ul class="nav__links">
+          <li><a class="nav__link" href="#work" data-nav-link data-cursor="open">Work</a></li>
+          <li><a class="nav__link" href="#about" data-nav-link data-cursor="open">About</a></li>
+          <li><a class="nav__link" href="#contact" data-nav-link data-cursor="open">Contact</a></li>
+        </ul>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Day mode" title="Switch between night and day" data-cursor="open">
+          <svg class="icon theme-toggle__sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+          <svg class="icon theme-toggle__moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
         </button>
-      </div>
+      </nav>
     </header>
 
     <main id="main">
@@ -93,13 +99,6 @@
 
           <div class="hero__preview" id="hero-preview" aria-hidden="true"><img id="hero-preview-img" alt="" width="240" height="150" decoding="async"></div>
 
-          <div class="hero__labels" id="hero-labels" aria-hidden="true">
-            <span class="hero__label mono" data-slot="0">Victoria, BC</span>
-            <span class="hero__label mono" data-slot="2">48.43° N / 123.37° W</span>
-            <span class="hero__label mono" data-slot="5">UVic CS · Class of 2026</span>
-            <span class="hero__label mono" data-slot="7">Local <time id="hero-clock">0:00:00 AM PST</time></span>
-          </div>
-
           <a class="hero__scroll mono" href="#work" aria-label="Scroll to selected work">Scroll <span class="hero__scroll-line"></span></a>
         </div>
       </section>
@@ -119,6 +118,10 @@
         <div class="wrap filters">
           <span class="mono label filters__label" id="filters-label">Filter by:</span>
           <div class="filters__group" id="filters" role="group" aria-labelledby="filters-label"></div>
+          <div class="filters__order">
+            <span class="mono label" id="order-hint" title="Drag a project to move it. With the keyboard: focus a project and press Alt + arrow keys.">Drag to reorder</span>
+            <button class="pill pill--sm" type="button" id="order-reset" data-cursor="open" hidden>Reset order</button>
+          </div>
         </div>
 
         <ul class="rows" id="work-list" aria-label="All projects"></ul>
@@ -232,41 +235,6 @@
       </div>
     </footer>
   </div><!-- /#page -->
-
-  <!-- ============ MENU OVERLAY ============ -->
-  <div class="overlay menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
-    <div class="menu__bar">
-      <span class="nav__wordmark" id="menu-title">Jake Cushway</span>
-      <div class="menu__actions">
-        <button class="pill" type="button" id="menu-close" data-cursor="open">Close</button>
-      </div>
-    </div>
-    <div class="menu__body">
-      <nav class="menu__nav" aria-label="Site">
-        <ul>
-          <li style="--i:0"><a class="menu__link display" href="#work" data-menu-link>Work</a></li>
-          <li style="--i:1"><a class="menu__link display" href="#about" data-menu-link>About</a></li>
-          <li style="--i:2"><a class="menu__link display" href="#contact" data-menu-link>Contact</a></li>
-          <li style="--i:3"><a class="menu__link display" href="files/JacobCushwaysResume.pdf" download>Résumé <span class="menu__arrow" aria-hidden="true">↓</span></a></li>
-        </ul>
-      </nav>
-      <div class="menu__aside">
-        <ul class="ticker" id="city-clocks" aria-label="Current time in cities">
-          <li data-tz="America/Vancouver"><span class="mono">YYJ</span><time>—</time></li>
-          <li data-tz="America/Vancouver"><span class="mono">YVR</span><time>—</time></li>
-          <li data-tz="America/Toronto"><span class="mono">YYZ</span><time>—</time></li>
-          <li data-tz="America/New_York"><span class="mono">NYC</span><time>—</time></li>
-          <li data-tz="Europe/London"><span class="mono">LDN</span><time>—</time></li>
-          <li data-tz="local"><span class="mono">YOU</span><time>—</time></li>
-        </ul>
-        <ul class="menu__social">
-          <li><a href="https://github.com/jakecush1" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/jakecushway/" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="mailto:jakecushway96@gmail.com">Email</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
 
   <!-- ============ CONTACT PANEL ============ -->
   <div class="backdrop" id="panel-backdrop" hidden></div>
